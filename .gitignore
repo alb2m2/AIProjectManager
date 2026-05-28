@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Sensitive files — never commit
+**/credentials.md
+**/client-docs/
+**/*.db
+**/.env
+**/.env.*
+**/.env.local
+**/.tokens.db
+
+# Claude Code local settings
+.claude/
+
+# Archives
+_archive_*/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build output
+dist/
+build/
+.next/
+out/
+
+# Logs
+*.log
+npm-debug.log*
