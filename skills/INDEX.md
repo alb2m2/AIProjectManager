@@ -44,6 +44,24 @@ Skills disponibles como slash commands (`/nombre`). Cada skill tiene su propio a
 
 ---
 
+## Lunara
+
+| Skill | Comando | Cuándo usarlo |
+|-------|---------|---------------|
+| [lunara-invite](lunara-invite.md) | `/lunara-invite <email> <plan> <duración>` | Crear invitación Lunara + enviar email via Resend — inserta en DB Wizarr directamente |
+| [lunara-exempt](lunara-exempt.md) | `/lunara-exempt add|remove|list <username>` | Agregar/quitar usuario del cron de plan enforcement (exentos no reciben límites) |
+| [sync-subs](sync-subs.md) | `/sync-subs <título>` | Sincronizar subtítulos desincronizados con ffsubsync — detecta offset automáticamente |
+
+---
+
+## Documentación (matamoros-home)
+
+| Skill | Comando | Cuándo usarlo |
+|-------|---------|---------------|
+| [document](document.md) | `/document` | Después de cualquier cambio al stack — actualiza server-docs (Gitea), docs-dev.html y docs-user.html en los 3 lugares sin contradicciones |
+
+---
+
 ## AI / API
 
 | Skill | Comando | Cuándo usarlo |

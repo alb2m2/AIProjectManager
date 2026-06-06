@@ -31,3 +31,4 @@ out/
 # Logs
 *.log
 npm-debug.log*
+.claude_bridge_history.json
