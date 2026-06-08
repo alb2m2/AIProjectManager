@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[CLIENT_NAME] Home — System Portal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange:      #E8750A;
+      --orange-dark: #C5630A;
+      --navy:        #1B2E5E;
+      --navy-light:  #233978;
+      --bg:          #F0F4FA;
+      --card-bg:     #FFFFFF;
+      --text:        #1A1A2E;
+      --muted:       #6B7A99;
+      --radius:      14px;
+      --shadow:      0 4px 24px rgba(27,46,94,0.10);
+      --green:       #2E9C50;
+      --red:         #E53E3E;
+    }
+
+    body.dark {
+      --bg:      #0D1520;
+      --card-bg: #152238;
+      --text:    #E8EEFF;
+      --muted:   #7A8FAF;
+      --shadow:  0 4px 24px rgba(0,0,0,0.4);
+    }
+    body.dark .ct-row        { background: #1A2D45; }
+    body.dark .fc-day        { background: #1A2D45; }
+    body.dark .weather-card  { border-color: rgba(255,255,255,0.06); }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--navy); padding: 0 2rem; height: 72px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    a.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+    .brand-logo { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .brand-text h1 { font-size: 1.1rem; font-weight: 700; color: #fff; line-height: 1.1; }
+    .brand-text span { font-size: 0.75rem; color: rgba(255,255,255,0.55); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .header-badge {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.7); font-size: 0.72rem; padding: 4px 10px; border-radius: 20px;
+    }
+    .demo-badge {
+      background: rgba(232,117,10,0.2); border: 1px solid rgba(232,117,10,0.4);
+      color: var(--orange); font-size: 0.68rem; font-weight: 700; padding: 4px 10px;
+      border-radius: 20px; letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .theme-toggle {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.8); width: 32px; height: 32px; border-radius: 50%;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; transition: background 0.2s; flex-shrink: 0;
+    }
+    .theme-toggle:hover { background: rgba(255,255,255,0.16); }
+    .about-btn {
+      position: relative; overflow: hidden;
+      background: rgba(232,117,10,0.15); border: 1px solid rgba(232,117,10,0.6);
+      color: #fff; padding: 6px 16px; border-radius: 20px;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em;
+      text-decoration: none; text-transform: uppercase; white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .about-btn:hover { background: rgba(232,117,10,0.28); border-color: var(--orange); }
+    .about-btn::after {
+      content: ''; position: absolute; top: 0; left: -100%;
+      width: 55%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      animation: about-shimmer 4.5s ease-in-out infinite;
+    }
+    @keyframes about-shimmer { 0% { left: -100%; } 60%, 100% { left: 160%; } }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--navy-light) 0%, var(--navy) 100%);
+      padding: 3rem 2rem 3.5rem; text-align: center;
+    }
+    .hero h2 { font-size: 1.9rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
+    .hero p { color: rgba(255,255,255,0.60); font-size: 1rem; }
+
+    /* MAIN */
+    main {
+      flex: 1; padding: 2.5rem 1.5rem 3rem;
+      max-width: 960px; margin: 0 auto; width: 100%;
+      display: flex; flex-direction: column; gap: 2.5rem;
+    }
+    .section-label {
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 1.2rem;
+    }
+
+    /* PORTAL CARDS */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    .card {
+      background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 1.75rem; display: flex; flex-direction: column; gap: 1rem;
+      border: 1px solid rgba(27,46,94,0.07); transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(27,46,94,0.14); }
+    .card-header { display: flex; align-items: center; gap: 14px; }
+    .card-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .card-icon svg { width: 28px; height: 28px; }
+    .icon-ha  { background: #FFF0E0; } .icon-ha  svg { fill: var(--orange); }
+    .icon-dns { background: #E3EAF8; } .icon-dns svg { fill: var(--navy); }
+    .icon-wg  { background: #E8F5E9; } .icon-wg  svg { fill: #2E7D32; }
+    .icon-pt  { background: #EDE7F6; } .icon-pt  svg { fill: #5E35B1; }
+    .icon-nc  { background: #E3F2FD; } .icon-nc  svg { fill: #0D73AA; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .card-subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .card-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.55; flex: 1; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; }
+
+    /* STATUS */
+    .status-wrap { display: flex; align-items: center; gap: 7px; font-size: 0.78rem; font-weight: 500; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #CBD5E0; flex-shrink: 0; }
+    .status-label { color: #A0AEC0; }
+    .status-dot.online  { background: var(--green); box-shadow: 0 0 0 3px rgba(46,156,80,0.22); animation: pulse 2.5s ease-in-out infinite; }
+    .status-label.online  { color: var(--green); }
+    .status-dot.offline { background: var(--red); box-shadow: 0 0 0 3px rgba(229,62,62,0.22); }
+    .status-label.offline { color: var(--red); }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 3px rgba(46,156,80,0.22); }
+      50%      { box-shadow: 0 0 0 6px rgba(46,156,80,0.08); }
+    }
+
+    .btn-open {
+      background: var(--orange); color: #fff; text-decoration: none;
+      padding: 9px 20px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+      transition: background 0.15s; display: flex; align-items: center; gap: 6px;
+    }
+    .btn-open:hover { background: var(--orange-dark); }
+    .btn-open svg { width: 14px; height: 14px; fill: white; }
+
+    /* TODAY'S EVENTS */
+    .events-strip {
+      background: rgba(232,117,10,0.04);
+      border-left: 3px solid var(--orange);
+      border-radius: 12px;
+      padding: 10px 20px 10px 24px;
+      width: 100%;
+    }
+    .events-inner {
+      display: flex; align-items: flex-start; gap: 0;
+      flex-wrap: wrap;
+    }
+    .events-label {
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--orange);
+      white-space: nowrap; padding-right: 14px;
+      border-right: 1px solid rgba(232,117,10,0.2);
+      margin-right: 14px; flex-shrink: 0;
+    }
+    .events-label span { font-size: 0.6rem; color: var(--muted); font-weight: 400; display: block; text-transform: none; letter-spacing: 0; margin-top: 1px; }
+    .event-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--card-bg); border: 1px solid rgba(232,117,10,0.2);
+      border-radius: 30px; padding: 5px 14px; margin-right: 8px;
+      white-space: nowrap; flex-shrink: 0; transition: box-shadow 0.2s;
+      box-shadow: 0 1px 4px rgba(232,117,10,0.08);
+    }
+    .event-pill:hover { box-shadow: 0 2px 8px rgba(232,117,10,0.15); }
+    .event-time { font-size: 0.7rem; font-weight: 700; color: var(--orange); }
+    .event-title { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+    .event-loc { font-size: 0.68rem; color: var(--muted); }
+    .events-empty { font-size: 0.78rem; color: var(--muted); font-style: italic; }
+
+    /* NEWS TICKER */
+    .ticker-wrap {
+      background: var(--navy); border-top: 2px solid var(--orange);
+      overflow: hidden; display: flex; align-items: stretch; height: 36px;
+    }
+    .ticker-label {
+      background: var(--orange); color: #fff; font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.08em; padding: 0 1rem; display: flex; align-items: center;
+      white-space: nowrap; flex-shrink: 0; z-index: 1;
+    }
+    .ticker-track { flex: 1; overflow: hidden; display: flex; align-items: center; }
+    .ticker-inner { display: flex; white-space: nowrap; animation: ticker-scroll 90s linear infinite; will-change: transform; }
+
+    @keyframes ticker-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .ticker-item {
+      display: inline-flex; align-items: center; gap: 8px; padding: 0 2rem;
+      color: rgba(255,255,255,0.85); font-size: 0.78rem; text-decoration: none; transition: color 0.15s;
+    }
+    .ticker-item:hover { color: var(--orange); }
+    .ticker-badge { font-size: 0.62rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
+    .ticker-badge.center      { background: #4A90D9; color: #fff; }
+    .ticker-badge.right       { background: #C9633A; color: #fff; }
+    .ticker-badge.local       { background: #4CAF50; color: #fff; }
+    .ticker-badge.sports      { background: #9C27B0; color: #fff; }
+    .ticker-badge.soccer      { background: #DA291C; color: #fff; }
+    .ticker-badge.mkt         { background: #0D9488; color: #fff; }
+    .ticker-badge.soccer      { background: #DA291C; color: #fff; }
+    .ticker-badge.mkt         { background: #0D9488; color: #fff; }
+    .ticker-sep { color: rgba(255,255,255,0.2); padding: 0 0.5rem; }
+
+    /* QUICK LINKS */
+    .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; }
+    .link-card {
+      background: var(--card-bg); border-radius: 10px; padding: 1rem 0.75rem;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      text-decoration: none; border: 1px solid rgba(27,46,94,0.07);
+      box-shadow: 0 2px 12px rgba(27,46,94,0.07); transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .link-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(27,46,94,0.12); }
+    .link-icon { font-size: 1.6rem; line-height: 1; }
+    .link-name { font-size: 0.72rem; font-weight: 600; color: var(--text); text-align: center; line-height: 1.2; }
+    .link-sub  { font-size: 0.65rem; color: var(--muted); text-align: center; }
+    .link-card.simulated { opacity: 0.6; }
+    .link-card.simulated::after { content: 'coming soon'; font-size: 0.6rem; color: var(--muted); }
+    .link-phone {
+      font-size: 0.65rem; color: var(--orange); font-weight: 600;
+      margin-top: 4px; letter-spacing: 0.01em;
+    }
+
+    /* WEATHER */
+    .weather-card {
+      background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow);
+      border: 1px solid rgba(27,46,94,0.07); padding: 1.75rem;
+      display: grid; grid-template-columns: 1fr auto auto; gap: 1.5rem; align-items: center;
+    }
+    @media (max-width: 680px) { .weather-card { grid-template-columns: 1fr; } .weather-stats { border: none; border-top: 1px solid rgba(27,46,94,0.08); padding: 0.75rem 0 0; } }
+    .weather-current { display: flex; align-items: center; gap: 1.25rem; }
+    .weather-icon { font-size: 3.5rem; line-height: 1; }
+    .weather-temp { font-size: 3rem; font-weight: 700; color: var(--text); line-height: 1; }
+    .weather-temp sup { font-size: 1.2rem; font-weight: 400; color: var(--muted); }
+    .weather-desc { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+    .weather-meta { display: flex; gap: 1rem; margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
+    .weather-forecast { display: flex; gap: 0.75rem; }
+
+    /* TODAY STATS — middle column */
+    .weather-stats {
+      display: flex; flex-direction: column; justify-content: center;
+      gap: 0.6rem; padding: 0 1.25rem;
+      border-left: 1px solid rgba(27,46,94,0.08);
+      border-right: 1px solid rgba(27,46,94,0.08);
+    }
+    .ws-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.82rem; color: var(--muted); white-space: nowrap;
+    }
+    .ws-label { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 2px; }
+    .ws-val { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .ws-val.blue { color: #4A90D9; }
+    .ws-val.orange { color: var(--orange); }
+    .ws-minmax { display: flex; align-items: baseline; gap: 10px; }
+    .ws-rain { display: flex; align-items: center; gap: 6px; }
+    .ws-rain-bar { flex: 1; min-width: 60px; height: 5px; background: rgba(27,46,94,0.1); border-radius: 3px; overflow: hidden; }
+    .ws-rain-fill { height: 100%; border-radius: 3px; background: #4A90D9; transition: width 0.6s ease; }
+    .ws-alert {
+      display: none; align-items: center; gap: 6px;
+      background: #FEF3C7; border: 1px solid #F59E0B;
+      border-radius: 8px; padding: 6px 10px; cursor: pointer;
+    }
+    .ws-alert.active { display: flex; }
+    .ws-alert-icon { font-size: 0.9rem; flex-shrink: 0; }
+    .ws-alert-text { font-size: 0.72rem; font-weight: 600; color: #92400E; line-height: 1.3; }
+    .fc-day {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      background: #F7F9FC; border-radius: 10px; padding: 0.6rem 0.75rem; min-width: 52px;
+    }
+    .fc-day-name { font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .fc-icon { font-size: 1.3rem; }
+    .fc-hi { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+    .fc-lo { font-size: 0.75rem; color: var(--muted); }
+
+    /* SYSTEM ROW */
+    .system-row { display: grid; grid-template-columns: 3fr 2fr; gap: 1.25rem; align-items: start; }
+    @media (max-width: 680px) { .system-row { grid-template-columns: 1fr; } }
+
+    /* NEOFETCH CARD */
+    .neo-card {
+      background: #0F1B35; border-radius: var(--radius); padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow); font-family: "SF Mono","Fira Code","Menlo",monospace; font-size: 0.75rem;
+    }
+    .neo-split { display: flex; gap: 1.5rem; align-items: flex-start; }
+    .neo-art-ubuntu { color: var(--orange); font-size: 0.55rem; line-height: 1.28; white-space: pre; flex-shrink: 0; opacity: 0.92; }
+    .neo-info { flex: 1; display: flex; flex-direction: column; }
+    .neo-user { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.2rem; line-height: 1.4; }
+    .neo-user .u { color: var(--orange); } .neo-user .at { color: rgba(255,255,255,0.5); }
+    .neo-sep { color: rgba(255,255,255,0.15); margin-bottom: 0.45rem; letter-spacing: -1px; }
+    .neo-kv { display: flex; color: rgba(255,255,255,0.82); line-height: 1.75; }
+    .neo-kv .k { color: var(--orange); font-weight: 700; min-width: 70px; }
+    .neo-kv .k::after { content: ': '; }
+    .neo-swatches { display: flex; gap: 3px; margin-top: 0.9rem; flex-wrap: wrap; }
+    .swatch { width: 16px; height: 16px; border-radius: 3px; }
+
+    /* STORAGE */
+    .storage-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.85rem; }
+    .storage-row:last-child { margin-bottom: 0; }
+    .storage-label { font-size: 0.78rem; font-weight: 600; color: var(--orange); width: 120px; flex-shrink: 0; }
+    .storage-label span { display: block; font-size: 0.65rem; font-weight: 400; color: rgba(255,255,255,0.35); }
+    .storage-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+    .storage-fill { height: 100%; border-radius: 3px; background: var(--orange); }
+    .storage-fill.green { background: #2E9C50; }
+    .storage-fill.warn  { background: #D69E2E; }
+    .storage-info { font-size: 0.72rem; color: rgba(255,255,255,0.45); width: 120px; text-align: right; flex-shrink: 0; }
+
+    /* CONTAINERS */
+    .containers-card {
+      background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 1.5rem 1.25rem; border: 1px solid rgba(27,46,94,0.07);
+      font-family: "SF Mono","Fira Code","Menlo",monospace;
+    }
+    .containers-card .section-label { margin-bottom: 1rem; }
+    .ct-grid { display: flex; flex-direction: column; gap: 0.35rem; }
+    .ct-row { display: flex; align-items: center; gap: 8px; padding: 0.4rem 0.5rem; border-radius: 6px; }
+    .ct-row:hover { background: #F7F9FC; }
+    .ct-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .ct-dot.running { background: var(--green); box-shadow: 0 0 0 2px rgba(46,156,80,0.2); animation: pulse 2.5s ease-in-out infinite; }
+    .ct-dot.offline { background: var(--red); box-shadow: 0 0 0 2px rgba(229,62,62,0.2); }
+    .ct-name { font-size: 0.72rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* FOOTER */
+    footer { background: var(--navy); padding: 1.2rem 2rem; text-align: center; }
+    footer p { color: rgba(255,255,255,0.40); font-size: 0.78rem; }
+    footer a { color: var(--orange); font-weight: 600; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 680px) { .weather-card { grid-template-columns: 1fr; } .weather-forecast { flex-wrap: wrap; } }
+    @media (max-width: 480px) { .hero h2 { font-size: 1.5rem; } .header-badge { display: none; } }
+
+    /* Service card with favicon + clickable phone */
+    .link-card { cursor: default; }
+    .link-card-inner {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      text-decoration: none; color: inherit; width: 100%;
+    }
+    .link-favicon {
+      width: 22px; height: 22px; border-radius: 4px;
+      object-fit: contain; margin-bottom: 2px;
+    }
+    .link-phone {
+      display: block; font-size: 0.65rem; color: var(--orange);
+      font-weight: 600; text-decoration: none; margin-top: 4px;
+      text-align: center; letter-spacing: 0.01em;
+    }
+    .link-phone:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="brand" href="https://cobblights.pro" target="_blank">
+      <img src="../../../Clients/gupta-home/v6.jpg" alt="Electrical Masters" class="brand-logo" onerror="this.style.display='none'" />
+      <div class="brand-text">
+        <h1>Electrical Masters</h1>
+        <span>Lights and More</span>
+      </div>
+    </a>
+    <div class="header-right">
+      <div class="demo-badge">Demo</div>
+      <div class="header-badge">[CLIENT_NAME] Home System</div>
+      <button class="theme-toggle" id="theme-toggle" title="Toggle dark/light mode">🌙</button>
+      <a class="about-btn" href="about.html">About</a>
+    </div>
+  </header>
+
+  <div class="ticker-wrap">
+    <div class="ticker-label">📰 NEWS</div>
+    <div class="ticker-track">
+      <div class="ticker-inner" id="ticker-inner">
+        <span class="ticker-item"><span class="ticker-badge local">Loading</span>Fetching headlines…</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h2>Welcome to the [CLIENT_NAME] Home System</h2>
+    <p>Access and manage all your smart home services from one place.</p>
+  </div>
+
+  <main>
+
+    <!-- TODAY'S EVENTS -->
+    <section style="padding:0;margin-bottom:-0.5rem;">
+      <div class="events-strip" id="events-strip" style="display:none;">
+        <div class="events-inner">
+          <div class="events-label">Today <span id="events-date"></span></div>
+          <div id="events-list" style="display:flex;align-items:center;flex-wrap:wrap;gap:0;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEATHER -->
+    <section>
+      <p class="section-label">Weather — [CITY], GA</p>
+      <div class="weather-card" id="weather-card">
+        <div>
+          <div class="weather-current">
+            <div class="weather-icon" id="w-icon">⋯</div>
+            <div>
+              <div class="weather-temp"><span id="w-temp">—</span><sup>°F</sup></div>
+              <div class="weather-desc" id="w-desc">Loading…</div>
+              <div class="weather-meta">
+                <span>💧 <span id="w-hum">—</span>%</span>
+                <span>💨 <span id="w-wind">—</span> mph</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- TODAY STATS -->
+        <div class="weather-stats">
+          <div>
+            <div class="ws-label">Today</div>
+            <div class="ws-minmax">
+              <span class="ws-val blue">↓ <span id="w-min">—</span>°</span>
+              <span class="ws-val orange">↑ <span id="w-max">—</span>°</span>
+            </div>
+          </div>
+          <div>
+            <div class="ws-label">Rain</div>
+            <div class="ws-rain">
+              <span class="ws-val" id="w-rain">—</span><span style="font-size:0.78rem;color:var(--muted)">%</span>
+              <div class="ws-rain-bar"><div class="ws-rain-fill" id="w-rain-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div id="w-alert" class="ws-alert" title="">
+            <span class="ws-alert-icon">⚠️</span>
+            <span class="ws-alert-text" id="w-alert-text">—</span>
+          </div>
+        </div>
+
+        <!-- FORECAST -->
+        <div class="weather-forecast" id="w-forecast">
+          <div class="fc-day"><div class="fc-day-name">—</div><div class="fc-icon">⋯</div><div class="fc-hi">—</div><div class="fc-lo">—</div></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- KEY CONTACTS -->
+    <section>
+      <p class="section-label">Key Contacts</p>
+      <div class="links-grid" id="contacts-grid">
+        <div class="link-card" style="opacity:0.5"><div class="link-icon">⏳</div><div class="link-name">Loading…</div></div>
+      </div>
+    </section>
+
+    <!-- HOME SERVICES -->
+    <section>
+      <p class="section-label">Home Services & Bills</p>
+      <div class="links-grid">
+        <div class="link-card">
+          <a class="link-card-inner" href="https://www.cobbemc.com/billing" target="_blank">
+            <img class="link-favicon" src="https://www.google.com/s2/favicons?domain=cobbemc.com&sz=32" alt="Cobb EMC" width="22" height="22" onerror="this.style.display='none'">
+            <div class="link-name">Cobb EMC</div>
+            <div class="link-sub">Electricity</div>
+          </a>
+          <a class="link-phone" href="tel:+17704292100">📞 (770) 429-2100</a>
+        </div>
+        <div class="link-card">
+          <a class="link-card-inner" href="https://www.xfinity.com/support/billing" target="_blank">
+            <img class="link-favicon" src="https://www.google.com/s2/favicons?domain=xfinity.com&sz=32" alt="Xfinity" width="22" height="22" onerror="this.style.display='none'">
+            <div class="link-name">Xfinity</div>
+            <div class="link-sub">Internet</div>
+          </a>
+          <a class="link-phone" href="tel:+18009346489">📞 (800) 934-6489</a>
+        </div>
+        <div class="link-card">
+          <a class="link-card-inner" href="https://www.southstarenergy.com/myaccount" target="_blank">
+            <img class="link-favicon" src="https://www.google.com/s2/favicons?domain=southstarenergy.com&sz=32" alt="SouthStar Gas" width="22" height="22" onerror="this.style.display='none'">
+            <div class="link-name">SouthStar Gas</div>
+            <div class="link-sub">Natural Gas</div>
+          </a>
+          <a class="link-phone" href="tel:+18666594727">📞 (866) 659-4727</a>
+        </div>
+        <div class="link-card">
+          <a class="link-card-inner" href="https://www.cobbcounty.org/water" target="_blank">
+            <img class="link-favicon" src="https://www.google.com/s2/favicons?domain=cobbcounty.org&sz=32" alt="Cobb County" width="22" height="22" onerror="this.style.display='none'">
+            <div class="link-name">Cobb County</div>
+            <div class="link-sub">Water & Sewer</div>
+          </a>
+          <a class="link-phone" href="tel:+17704196200">📞 (770) 419-6200</a>
+        </div>
+        <div class="link-card">
+          <a class="link-card-inner" href="https://www.republicservices.com/residents/pay-my-bill" target="_blank">
+            <img class="link-favicon" src="https://www.google.com/s2/favicons?domain=republicservices.com&sz=32" alt="Republic Services" width="22" height="22" onerror="this.style.display='none'">
+            <div class="link-name">Republic Services</div>
+            <div class="link-sub">Trash & Recycling</div>
+          </a>
+          <a class="link-phone" href="tel:+18332842096">📞 (833) 284-2096</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIGITAL HUB -->
+    <section>
+      <p class="section-label">Your Digital Hub</p>
+      <div class="links-grid">
+        <a class="link-card" href="http://[CLIENT].home:8090/apps/files?dir=/Family" target="_blank">
+          <div class="link-icon">📁</div>
+          <div class="link-name">Shared Drive</div>
+          <div class="link-sub">Family Files</div>
+        </a>
+        <a class="link-card simulated" href="#">
+          <div class="link-icon">📅</div>
+          <div class="link-name">Calendar</div>
+          <div class="link-sub">Family Schedule</div>
+        </a>
+        <a class="link-card simulated" href="#">
+          <div class="link-icon">📸</div>
+          <div class="link-name">Family Photos</div>
+          <div class="link-sub">Private Gallery</div>
+        </a>
+        <a class="link-card simulated" href="#">
+          <div class="link-icon">📝</div>
+          <div class="link-name">Notes</div>
+          <div class="link-sub">Lists & Reminders</div>
+        </a>
+        <a class="link-card simulated" href="#">
+          <div class="link-icon">🔐</div>
+          <div class="link-name">Passwords</div>
+          <div class="link-sub">Vaultwarden</div>
+        </a>
+        <a class="link-card" href="help.html">
+          <div class="link-icon">❓</div>
+          <div class="link-name">Help & FAQ</div>
+          <div class="link-sub">Guides & Support</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- PORTALS -->
+    <section>
+      <p class="section-label">Available Services</p>
+      <div class="grid-2">
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon icon-ha">
+              <svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-5h2v5h6v-8h3L12 3z"/></svg>
+            </div>
+            <div>
+              <div class="card-title">Home Assistant</div>
+              <div class="card-subtitle">Smart Home Control</div>
+            </div>
+          </div>
+          <p class="card-desc">Control lights, climate, security cameras, automations, and all connected devices.</p>
+          <div class="card-footer">
+            <div class="status-wrap">
+              <div class="status-dot online" id="dot-ha"></div>
+              <span class="status-label online" id="label-ha">Demo</span>
+            </div>
+            <a class="btn-open" href="http://[CLIENT].home:8123" target="_blank">
+              Open <svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon icon-nc">
+              <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+            </div>
+            <div>
+              <div class="card-title">Nextcloud</div>
+              <div class="card-subtitle">Cloud Storage — 916 GB</div>
+            </div>
+          </div>
+          <p class="card-desc">Access, upload and share files, photos and documents securely from any device.</p>
+          <div class="card-footer">
+            <div class="status-wrap">
+              <div class="status-dot online" id="dot-nc"></div>
+              <span class="status-label online" id="label-nc">Demo</span>
+            </div>
+            <a class="btn-open" href="http://[CLIENT].home:8090" target="_blank">
+              Open <svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon icon-wg">
+              <svg viewBox="0 0 24 24"><path d="M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1zm0 2c4.972 0 9 4.028 9 9s-4.028 9-9 9-9-4.028-9-9 4.028-9 9-9zm0 3a6 6 0 1 0 0 12A6 6 0 0 0 12 6zm0 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+            </div>
+            <div>
+              <div class="card-title">WireGuard VPN</div>
+              <div class="card-subtitle">Remote Access — 2 devices</div>
+            </div>
+          </div>
+          <p class="card-desc">Secure remote access for Juan iPhone and Maria Cell from anywhere in the world. Managed by Electrical Masters.</p>
+          <div class="card-footer">
+            <div class="status-wrap">
+              <div class="status-dot online" id="dot-wg"></div>
+              <span class="status-label online" id="label-wg">Demo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="border: 1.5px dashed rgba(27,46,94,0.2); opacity: 0.85;">
+          <div class="card-header">
+            <div class="card-icon" style="background:#E8F5E9;">
+              <svg viewBox="0 0 24 24" style="fill:#2E7D32;width:22px;height:22px;"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96C5 16.1 6.9 18 9 18h12v-2H9.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 23.43 5H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            </div>
+            <div>
+              <div class="card-title">Home Inventory</div>
+              <div class="card-subtitle" style="color:var(--orange);">Optional · Already on your server</div>
+            </div>
+          </div>
+          <p class="card-desc">Shared grocery lists, chore tracking, pantry inventory, and expiration reminders — all private, all yours. Ready to activate whenever you want.</p>
+          <div class="card-footer">
+            <span style="font-size:0.78rem;color:var(--muted);">Grocy — self-hosted</span>
+            <a class="btn-open" href="tel:+17868479619" style="background:var(--navy);">
+              Ask installer
+              <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C9.61 21 3 14.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SYSTEM OVERVIEW -->
+    <section>
+      <p class="section-label">System Overview <span style="font-size:0.68rem;color:var(--orange);margin-left:8px;font-weight:700;letter-spacing:0.05em">DEMO DATA</span></p>
+      <div class="system-row">
+
+        <div style="display:flex;flex-direction:column;gap:1.25rem;">
+          <div class="neo-card">
+            <div class="neo-split">
+              <pre class="neo-art-ubuntu">⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⣀⣤⣴⣶⣾⣿⣿⣿⣿⣷⡶⠦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢀⣴⣾⣿⣿⠿⠿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣧⣤⡄⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⣰⣿⣿⣿⠋⠀⠀⠀⠀⠈⢻⣿⣿⣿⣿⣿⣿⡟⠛⠛⠃⠀⠀⠀⠀⠀
+⠀⠀⠀⣼⣿⣿⣿⡇⠀⠀⠀⠀⠀⠀⠀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⠀⠀⠀
+⠀⠀⢰⣿⣿⣿⣿⣧⡀⠀⠀⠀⠀⠀⣠⣿⣿⣿⣿⣿⣿⠿⠟⠛⠁⠀⠀⠀⠀⠀
+⠀⠀⣾⣿⣿⣿⣿⣿⣿⣶⣤⣤⣴⣾⣿⣿⣿⣿⣿⣿⣷⣶⣶⣶⣶⣶⣶⣶⠀⠀
+⠀⠀⣉⠉⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠛⠉⣉⠀⠀
+⠀⠀⢿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣶⣶⣶⣶⣶⣾⣿⣿⣿⣿⣿⣿⣿⠿⠿⠀⠀
+⠀⠀⠸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡟⠛⠛⠋⠉⠀⠀⠀⠀
+⠀⠀⠀⢻⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⣤⣤⣤⣤⡄⠀⠀⠀⠀
+⠀⠀⠀⠀⠹⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠏⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠈⠻⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣤⡄⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠉⠛⠻⠿⢿⣿⣿⣿⣿⠟⠉⠉⠉⠉⠀⠀⠀⠀⠀⠀⠀⠀</pre>
+              <div class="neo-info">
+                <div class="neo-user"><span class="u">ha_luis</span><span class="at">@</span><span class="u">h[LASTNAME]</span></div>
+                <div class="neo-sep">──────────────────────────</div>
+                <div class="neo-kv"><span class="k">OS</span><span>Ubuntu 24.04.4 LTS x86_64</span></div>
+                <div class="neo-kv"><span class="k">Host</span><span>HP Z2 Tower G9 Workstation</span></div>
+                <div class="neo-kv"><span class="k">Kernel</span><span>6.17.0-23-generic</span></div>
+                <div class="neo-kv"><span class="k">Uptime</span><span>3 days, 7 hours</span></div>
+                <div class="neo-kv"><span class="k">CPU</span><span>i7-13700 (24) @ 5.1GHz</span></div>
+                <div class="neo-kv"><span class="k">RAM</span><span>32 GB DDR5 Dual Channel</span></div>
+                <div class="neo-kv"><span class="k">GPU</span><span>Intel UHD 770 + NVIDIA T400 4GB</span></div>
+                <div class="neo-kv"><span class="k">Memory</span><span>3,421 MiB / 32,768 MiB</span></div>
+              </div>
+            </div>
+            <div style="border-top:1px solid rgba(255,255,255,0.08);margin-top:1.25rem;padding-top:1.25rem;">
+              <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;color:var(--orange);margin-bottom:0.9rem;text-transform:uppercase;">Storage</div>
+              <div class="storage-row">
+                <div class="storage-label">💿 System<span>42 / 512 GB</span></div>
+                <div class="storage-bar"><div class="storage-fill green" style="width:8%"></div></div>
+                <div class="storage-info">8%</div>
+              </div>
+              <div class="storage-row">
+                <div class="storage-label">☁️ Nextcloud<span>124 / 916 GB</span></div>
+                <div class="storage-bar"><div class="storage-fill green" style="width:14%"></div></div>
+                <div class="storage-info">14%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="containers-card">
+          <p class="section-label">Containers</p>
+          <div class="ct-grid">
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Home Assistant</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Nextcloud</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">WireGuard VPN</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">AdGuard Home</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Vaultwarden</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Portainer</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">DuckDNS</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Homepage</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Status API</div></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Installed and maintained by <a href="https://cobblights.pro" target="_blank">Electrical Masters — Lights and More</a> · <a href="about.html">About this system</a></p>
+  </footer>
+
+  <script>
+    const btn = document.getElementById('theme-toggle');
+    const applyTheme = dark => { document.body.classList.toggle('dark', dark); btn.textContent = dark ? '☀️' : '🌙'; };
+    applyTheme(localStorage.getItem('theme') === 'dark');
+    btn.addEventListener('click', () => { const d = !document.body.classList.contains('dark'); applyTheme(d); localStorage.setItem('theme', d ? 'dark' : 'light'); });
+
+    // WEATHER — [CITY], GA
+    const WMO = {0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌦️',61:'🌧️',63:'🌧️',65:'🌧️',71:'🌨️',73:'🌨️',75:'🌨️',77:'🌨️',80:'🌦️',81:'🌦️',82:'🌦️',85:'🌨️',86:'🌨️',95:'⛈️',96:'⛈️',99:'⛈️'};
+    const WMO_DESC = {0:'Clear Sky',1:'Mainly Clear',2:'Partly Cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light Drizzle',53:'Drizzle',55:'Heavy Drizzle',61:'Light Rain',63:'Rain',65:'Heavy Rain',71:'Light Snow',73:'Snow',75:'Heavy Snow',77:'Snow Grains',80:'Rain Showers',81:'Rain Showers',82:'Heavy Showers',85:'Snow Showers',86:'Heavy Snow Showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
+    const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    async function fetchWeather() {
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast' +
+          '?latitude=[LAT]&longitude=[LON]' +
+          '&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m' +
+          '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+          '&temperature_unit=fahrenheit&wind_speed_unit=mph' +
+          '&timezone=America%2FNew_York&forecast_days=7';
+        const data = await (await fetch(url, { cache: 'no-cache' })).json();
+        const c = data.current, d = data.daily;
+
+        document.getElementById('w-icon').textContent = WMO[c.weather_code] || '🌡️';
+        document.getElementById('w-temp').textContent = Math.round(c.temperature_2m);
+        document.getElementById('w-desc').textContent = WMO_DESC[c.weather_code] || '';
+        document.getElementById('w-hum').textContent  = c.relative_humidity_2m;
+        document.getElementById('w-wind').textContent = Math.round(c.wind_speed_10m);
+
+        // Min / Max
+        document.getElementById('w-min').textContent = Math.round(d.temperature_2m_min[0]);
+        document.getElementById('w-max').textContent = Math.round(d.temperature_2m_max[0]);
+
+        // Rain probability
+        const rain = d.precipitation_probability_max[0] ?? 0;
+        document.getElementById('w-rain').textContent = rain;
+        document.getElementById('w-rain-bar').style.width = rain + '%';
+        document.getElementById('w-rain-bar').style.background =
+          rain > 60 ? '#2563EB' : rain > 30 ? '#4A90D9' : '#93C5FD';
+
+        // Forecast
+        const fc = document.getElementById('w-forecast');
+        fc.innerHTML = '';
+        for (let i = 0; i < 7; i++) {
+          const day = new Date(d.time[i] + 'T12:00:00').getDay();
+          fc.innerHTML += `<div class="fc-day"><div class="fc-day-name">${DAYS[day]}</div><div class="fc-icon">${WMO[d.weather_code[i]]||'🌡️'}</div><div class="fc-hi">${Math.round(d.temperature_2m_max[i])}°</div><div class="fc-lo">${Math.round(d.temperature_2m_min[i])}°</div></div>`;
+        }
+      } catch {}
+    }
+
+    async function fetchAlerts() {
+      try {
+        const res  = await fetch('https://api.weather.gov/alerts/active?point=[LAT],[LON]',
+          { headers: { 'User-Agent': '[CLIENT_NAME]Home/1.0' } });
+        const data = await res.json();
+        const alerts = (data.features || []).filter(f =>
+          ['Extreme','Severe','Moderate'].includes(f.properties.severity)
+        );
+        if (alerts.length) {
+          const a = alerts[0].properties;
+          document.getElementById('w-alert-text').textContent = a.event;
+          const el = document.getElementById('w-alert');
+          el.classList.add('active');
+          el.title = a.headline || '';
+        }
+      } catch {}
+    }
+
+    // NEWS TICKER — demo fallback
+    const demoNews = [
+      {source:'WSB-TV', bias:'local', title:'Kennesaw city council approves new community center plans', link:'#'},
+      {source:'AJC', bias:'local', title:'Cobb County property values rise for third consecutive year', link:'#'},
+      {source:'Reuters', bias:'center', title:'Federal Reserve holds interest rates steady amid economic data', link:'#'},
+      {source:'BBC', bias:'center', title:'Global leaders meet to discuss clean energy transition', link:'#'},
+      {source:'NPR', bias:'center', title:'Housing market shows signs of stabilization in Southeast US', link:'#'},
+    ];
+
+    function loadDemoTicker() {
+      const ticker = document.getElementById('ticker-inner');
+      const html = demoNews.map(i => `<a class="ticker-item" href="${i.link}"><span class="ticker-badge ${i.bias}">${i.source}</span>${i.title}</a><span class="ticker-sep">◆</span>`).join('');
+      ticker.innerHTML = html + html;
+    }
+
+    function simulateAlert(event, headline) {
+      document.getElementById('w-alert-text').textContent = event;
+      const el = document.getElementById('w-alert');
+      el.classList.add('active');
+      el.title = headline;
+    }
+
+    // TODAY'S EVENTS from Nextcloud calendar
+    async function fetchEvents() {
+      try {
+        const data = await (await fetch('/api/events', { cache: 'no-cache' })).json();
+        const strip = document.getElementById('events-strip');
+        const list  = document.getElementById('events-list');
+        const dateEl = document.getElementById('events-date');
+        if (dateEl && data.date) dateEl.textContent = data.date;
+        if (!data.events || !data.events.length) {
+          list.innerHTML = '<span class="events-empty">No events today</span>';
+        } else {
+          list.innerHTML = data.events.map(e =>
+            `<div class="event-pill">
+              <span class="event-time">${e.time}</span>
+              <span class="event-title">${e.summary}</span>
+              ${e.location ? `<span class="event-loc">· ${e.location}</span>` : ''}
+            </div>`
+          ).join('');
+        }
+        strip.style.display = '';
+      } catch {}
+    }
+
+    // KEY CONTACTS — from status-api → Nextcloud CardDAV
+    async function fetchContacts() {
+      try {
+        const data = await (await fetch('http://192.168.1.65:8081/contacts', { cache: 'no-cache' })).json();
+        const grid = document.getElementById('contacts-grid');
+        if (!data.contacts || !data.contacts.length) { grid.innerHTML = '<div class="link-card"><div class="link-icon">📋</div><div class="link-name">No contacts yet</div><div class="link-sub">Add in Nextcloud Contacts</div></div>'; return; }
+        const ICONS = { Pediatrician:'👶', 'Family Doctor':'🩺', Doctor:'🩺', Babysitter:'👧', Nanny:'👧', Neighbor:'🏘️', Plumber:'🔧', Electrician:'⚡' };
+        grid.innerHTML = data.contacts.map(c => {
+          const icon = Object.keys(ICONS).find(k => c.role && c.role.includes(k)) ? ICONS[Object.keys(ICONS).find(k => c.role && c.role.includes(k))] : '👤';
+          const tel = c.phone ? `<a class="link-phone" href="tel:${c.phone.replace(/[^+\d]/g,'')}">📞 ${c.phone}</a>` : '';
+          return `<div class="link-card">
+            <div class="link-card-inner">
+              <div class="link-icon">${icon}</div>
+              <div class="link-name">${c.name}</div>
+              <div class="link-sub">${c.role || c.note || ''}</div>
+            </div>${tel}</div>`;
+        }).join('');
+      } catch { }
+    }
+
+    fetchWeather();
+    fetchEvents();
+    fetchAlerts();
+    fetchContacts();
+    simulateAlert('Heat Advisory', 'Heat Advisory in effect until 8 PM EDT. Heat index values up to 108°F expected.');
+    setInterval(fetchWeather, 15 * 60 * 1000);
+    setInterval(fetchAlerts, 30 * 60 * 1000);
+
+    fetchStocks();
+    setInterval(fetchStocks, 30 * 60 * 1000);
+
+    // UNIFIED TICKER — news + markets merged
+    var _stockItems = [];
+    const STOCK_NAMES = { SPY:'S&P 500', QQQ:'NASDAQ', DIA:'DOW' };
+    const SOCCER_SRC  = ['Man Utd','BBC Sport','MEN'];
+
+    function shuffle(arr) {
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      }
+      return arr;
+    }
+
+    function buildUnifiedTicker() {
+      fetch('http://192.168.1.65:8081/news', { cache: 'no-cache' })
+        .then(r => r.json())
+        .then(data => {
+          var items = data.items || [];
+          var all = [];
+
+          // Build stock entries
+          for (var si = 0; si < _stockItems.length; si++) {
+            var s = _stockItems[si];
+            var col = s.up ? '#4ADE80' : '#F87171';
+            var nm  = STOCK_NAMES[s.symbol] || s.symbol;
+            var pr  = '$' + s.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+            all.push('<a class="ticker-item"><span class="ticker-badge mkt">MKT</span>' +
+              '<strong style="color:#fff;">' + nm + '</strong> ' + pr +
+              ' <span style="color:' + col + ';font-weight:700;">' + (s.up?'▲':'▼') + (s.up?'+':'') + s.pct.toFixed(2) + '%</span>' +
+              '</a><span class="ticker-sep">◆</span>');
+          }
+
+          // Build news entries
+          for (var i = 0; i < items.length; i++) {
+            var itm = items[i];
+            var isSoccer = SOCCER_SRC.includes(itm.source);
+            var badge = isSoccer ? 'soccer' : itm.bias;
+            var label = isSoccer ? '⚽' : itm.source;
+            all.push('<a class="ticker-item" href="' + itm.link + '" target="_blank">' +
+              '<span class="ticker-badge ' + badge + '">' + label + '</span>' + itm.title +
+              '</a><span class="ticker-sep">◆</span>');
+          }
+
+          shuffle(all);
+          var result = all.join('');
+          var inner = document.getElementById('ticker-inner');
+          if (inner) inner.innerHTML = result + result;
+        }).catch(function(){});
+    }
+
+    async function fetchStocks() {
+      try {
+        var data = await (await fetch('http://192.168.1.65:8081/stocks', { cache: 'no-cache' })).json();
+        if (!data.stocks || !data.stocks.length) return;
+        _stockItems = data.stocks;
+        buildUnifiedTicker();
+      } catch(e) {}
+    }
+
+    // JS-driven ticker — Safari-safe (no CSS animation resets)
+    (function() {
+      var inner = document.getElementById('ticker-inner');
+      if (!inner) return;
+      var pos = 0;
+      var speed = 0.6; // px per frame
+      var raf;
+      function tick() {
+        pos -= speed;
+        var half = inner.scrollWidth / 2;
+        if (Math.abs(pos) >= half) pos = 0;
+        inner.style.transform = 'translateX(' + pos + 'px) translateZ(0)';
+        raf = requestAnimationFrame(tick);
+      }
+      // Start after content loads
+      function start() {
+        if (raf) cancelAnimationFrame(raf);
+        pos = 0;
+        tick();
+      }
+      // Restart when ticker content changes
+      var observer = new MutationObserver(function() {
+        setTimeout(start, 100);
+      });
+      observer.observe(inner, { childList: true });
+      // Initial start
+      setTimeout(start, 500);
+    })();
+  </script>
+
+</body>
+</html>

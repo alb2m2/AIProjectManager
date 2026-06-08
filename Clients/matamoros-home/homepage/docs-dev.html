@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Developer Guide — Matamoros Home</title>
+<style>
+:root{
+  --bg:#F0F4FA;--card:#FFFFFF;--surface:#F4F7FB;--border:rgba(27,46,94,0.10);
+  --text:#1A1A2E;--muted:#6B7A99;--green:#2E9C50;--red:#DC2626;
+  --orange:#E8750A;--navy:#1B2E5E;--radius:10px;
+  --shadow:0 2px 10px rgba(27,46,94,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.65;}
+a{color:var(--orange);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+.topbar{background:var(--card);border-bottom:1px solid var(--border);box-shadow:0 1px 4px rgba(27,46,94,0.06);padding:0 2rem;height:52px;display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:50;}
+.tb-brand{font-weight:700;font-size:0.95rem;color:var(--text);display:flex;align-items:center;gap:0.5rem;}
+.tb-brand::before{content:'◈';color:var(--orange);font-size:1.1rem;}
+.tb-pill{font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:rgba(27,46,94,0.1);color:var(--navy);border:1px solid rgba(27,46,94,0.18);}
+.tb-nav{margin-left:auto;display:flex;gap:0.4rem;}
+.tb-nav a{font-size:0.72rem;font-weight:600;padding:5px 12px;border-radius:6px;border:1px solid var(--border);color:var(--muted);transition:color 0.15s,border-color 0.15s;}
+.tb-nav a:hover{color:var(--text);border-color:var(--orange);text-decoration:none;}
+
+.layout{display:grid;grid-template-columns:260px 1fr;max-width:1300px;margin:0 auto;gap:0;}
+@media(max-width:800px){.layout{grid-template-columns:1fr;}.sidebar{display:none;}}
+
+.sidebar{position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto;padding:1.5rem 0;border-right:1px solid var(--border);background:var(--card);}
+.sidebar-label{font-size:0.62rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:0.5rem 0.75rem 0.25rem;}
+.sidebar a{display:block;font-size:0.78rem;color:var(--muted);padding:0.3rem 0.75rem;border-radius:6px;transition:background 0.1s,color 0.1s;border-left:2px solid transparent;}
+.sidebar a:hover{background:rgba(27,46,94,0.05);color:var(--text);text-decoration:none;}
+.sidebar a.active{background:rgba(27,46,94,0.07);color:var(--navy);border-left-color:var(--navy);font-weight:600;}
+
+.content{padding:2.5rem 3rem 4rem;max-width:900px;}
+@media(max-width:900px){.content{padding:1.5rem 1.25rem;}}
+
+section{margin-bottom:3.5rem;scroll-margin-top:70px;}
+h1{font-size:2rem;font-weight:800;color:var(--navy);margin-bottom:0.5rem;}
+h2{font-size:1.35rem;font-weight:700;color:var(--navy);margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:2px solid rgba(27,46,94,0.07);}
+h3{font-size:1rem;font-weight:700;color:var(--text);margin:1.5rem 0 0.6rem;}
+h4{font-size:0.82rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin:1.1rem 0 0.35rem;}
+p{margin-bottom:0.85rem;}
+ul,ol{padding-left:1.4rem;margin-bottom:0.85rem;}
+li{margin-bottom:0.4rem;}
+code{font-family:'SF Mono','Fira Code',monospace;font-size:0.82rem;background:rgba(27,46,94,0.07);padding:1px 6px;border-radius:4px;color:var(--navy);}
+pre{background:#0F1B35;border-radius:var(--radius);padding:1.1rem 1.25rem;overflow-x:auto;margin:0.75rem 0 1.25rem;border:1px solid rgba(255,255,255,0.05);}
+pre code{background:none;color:#C8D8F0;padding:0;font-size:0.82rem;line-height:1.7;}
+.comment{color:#5A7AA0;}
+.key{color:#79AEFF;}
+.val{color:#98D982;}
+.str{color:#FFB86C;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1.25rem;box-shadow:var(--shadow);}
+table{width:100%;border-collapse:collapse;margin:0.75rem 0 1.25rem;font-size:0.85rem;}
+th{text-align:left;font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--border);padding:0.5rem 0.75rem;}
+td{padding:0.5rem 0.75rem;border-bottom:1px solid rgba(27,46,94,0.05);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+td code{font-size:0.78rem;}
+
+.tip{background:rgba(232,117,10,0.07);border-left:3px solid var(--orange);border-radius:6px;padding:0.75rem 1rem;margin:0.75rem 0 1rem;font-size:0.88rem;}
+.tip strong{color:var(--orange);}
+.note{background:rgba(27,46,94,0.06);border-left:3px solid var(--navy);border-radius:6px;padding:0.75rem 1rem;margin:0.75rem 0 1rem;font-size:0.88rem;}
+.warn{background:rgba(220,38,38,0.07);border-left:3px solid var(--red);border-radius:6px;padding:0.75rem 1rem;margin:0.75rem 0 1rem;font-size:0.88rem;}
+.warn strong{color:var(--red);}
+
+.arch{background:#0F1B35;border-radius:var(--radius);padding:1.5rem;margin:1rem 0;color:#C8D8F0;font-family:'SF Mono','Fira Code',monospace;font-size:0.8rem;line-height:1.8;overflow-x:auto;}
+.arch .dir{color:#79AEFF;}
+.arch .comment{color:#4A6A8A;}
+
+.hero{background:linear-gradient(135deg,var(--navy),#233978);border-radius:var(--radius);padding:2.5rem;margin-bottom:2.5rem;color:#fff;}
+.hero h1{color:#fff;margin-bottom:0.4rem;}
+.hero p{color:rgba(255,255,255,0.65);margin:0;}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:0.75rem 0 1.25rem;}
+@media(max-width:700px){.two-col{grid-template-columns:1fr;}}
+
+.port-badge{display:inline-block;font-family:'SF Mono','Fira Code',monospace;font-size:0.75rem;background:rgba(27,46,94,0.08);padding:2px 8px;border-radius:4px;color:var(--navy);margin-left:4px;}
+
+.footer{text-align:center;padding:2rem;font-size:0.72rem;color:var(--muted);border-top:1px solid var(--border);margin-top:1rem;}
+.footer a{color:var(--orange);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-brand">Matamoros Home</div>
+  <span class="tb-pill">Developer Guide</span>
+  <div class="tb-nav">
+    <a href="/admin.html">← Monitor</a>
+    <a href="/docs-user.html">User Guide</a>
+  </div>
+</div>
+
+<div class="layout">
+
+<nav class="sidebar">
+  <div class="sidebar-label">Architecture</div>
+  <a href="#overview">Overview</a>
+  <a href="#hardware">Hardware & OS</a>
+  <a href="#docker">Docker Infrastructure</a>
+
+  <div class="sidebar-label">Storage</div>
+  <a href="#zfs">ZFS Pool — tank</a>
+  <a href="#databases">Databases</a>
+  <a href="#volumes">Volume Map</a>
+
+  <div class="sidebar-label">Network</div>
+  <a href="#nginx">Nginx SSL Proxy</a>
+  <a href="#ufw">UFW Firewall</a>
+  <a href="#dns">DNS — AdGuard</a>
+  <a href="#wireguard">WireGuard VPN</a>
+  <a href="#ssl">SSL Certificates</a>
+
+  <div class="sidebar-label">Services</div>
+  <a href="#homeassistant">Home Assistant</a>
+  <a href="#nextcloud">Nextcloud</a>
+  <a href="#immich">Immich</a>
+  <a href="#media-svcs">Media Stack</a>
+  <a href="#arr-stack">*arr Stack</a>
+  <a href="#arr-lessons">*arr Lessons Learned</a>
+  <a href="#ops-svcs">Ops Stack</a>
+
+  <div class="sidebar-label">Backups</div>
+  <a href="#backups">Restic + B2</a>
+  <a href="#snapshots">ZFS Snapshots</a>
+  <a href="#cron">Cron Jobs</a>
+
+  <div class="sidebar-label">Frontend</div>
+  <a href="#homepage-arch">Homepage Architecture</a>
+  <a href="#status-api">Status API</a>
+  <a href="#monitor">System Monitor</a>
+
+  <div class="sidebar-label">Operations</div>
+  <a href="#env">Environment Variables</a>
+  <a href="#deploy">Deploying Changes</a>
+  <a href="#maintenance">Maintenance</a>
+  <a href="#recovery">Recovery Procedures</a>
+</nav>
+
+<div class="content">
+
+  <div class="hero">
+    <h1>Developer Guide</h1>
+    <p>Complete infrastructure reference — every service, every setting, and how everything connects. Built and maintained by Electrical Masters.</p>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <h2>Architecture Overview</h2>
+    <p>The Matamoros Home Server is a single-host Docker Compose stack. All services run as Docker containers on one Ubuntu 24.04 LTS machine at <code>192.168.1.200</code>. The compose project lives at <code>~/ha-project/</code>.</p>
+
+    <div class="arch">
+<span class="dir">Internet</span>
+  ↓ 443/4433/8443 (HTTPS)
+<span class="dir">Router (Eero 192.168.1.1)</span>
+  ↓ port forwards → 192.168.1.200
+<span class="dir">nginx-proxy</span> <span class="comment">← SSL termination for Vaultwarden, Immich, Nextcloud</span>
+  ↓ proxy_pass (Docker bridge)
+<span class="dir">Services</span>: vaultwarden, immich-server, nextcloud
+
+<span class="dir">AdGuard Home</span> <span class="comment">← host network, port 53 DNS + port 3000 web</span>
+<span class="dir">Home Assistant</span> <span class="comment">← host network, port 8123</span>
+<span class="dir">Music Assistant</span> <span class="comment">← host network, multicast discovery</span>
+<span class="dir">All other services</span> <span class="comment">← bridge network, explicit port mappings</span>
+
+<span class="dir">PostgreSQL</span> <span class="comment">← shared DB: ha_production, ha_testing</span>
+<span class="dir">MariaDB</span> <span class="comment">← Nextcloud DB only</span>
+<span class="dir">immich-postgres (pgvecto-rs)</span> <span class="comment">← Immich only (ML vectors)</span>
+    </div>
+
+    <h3>Key Design Decisions</h3>
+    <ul>
+      <li><strong>Single host, no orchestration</strong> — Docker Compose only. No Kubernetes, no Swarm.</li>
+      <li><strong>Host network for 3 services</strong> — Home Assistant (device discovery), Music Assistant (multicast), AdGuard (DNS port 53)</li>
+      <li><strong>SSD for databases, ZFS for data</strong> — DB files stay on fast SSD (<code>/var</code>); large data (music, photos, media, files) lives on ZFS mirror</li>
+      <li><strong>No hardcoded IPs in configs</strong> — all secrets in <code>.env.local</code>, never committed</li>
+      <li><strong>Nginx as SSL terminator</strong> — one cert covers all 3 HTTPS services on different ports</li>
+    </ul>
+  </section>
+
+  <!-- HARDWARE -->
+  <section id="hardware">
+    <h2>Hardware & OS</h2>
+
+    <div class="two-col">
+      <div class="card">
+        <h4>Server — hmatamoros</h4>
+        <table>
+          <tr><td>CPU</td><td>Intel i5-10600K @ 4.1 GHz (6c/12t)</td></tr>
+          <tr><td>RAM</td><td>16 GB DDR4 (11 GB used)</td></tr>
+          <tr><td>GPU</td><td>AMD RDNA4 (XFX) — VAAPI / VCN v5</td></tr>
+          <tr><td>SSD</td><td>476 GB TEAM T253X2512G</td></tr>
+          <tr><td>HDD ×2</td><td>4 TB WDC WD40EFZZ (ZFS mirror)</td></tr>
+          <tr><td>OS</td><td>Ubuntu 24.04.4 LTS</td></tr>
+          <tr><td>Kernel</td><td>6.17.0-29-generic (HWE)</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h4>Mac Mini M4 — AI Node</h4>
+        <table>
+          <tr><td>IP</td><td>192.168.1.201</td></tr>
+          <tr><td>RAM</td><td>16 GB unified</td></tr>
+          <tr><td>Role</td><td>Ollama inference only</td></tr>
+          <tr><td>OS</td><td>Linux headless</td></tr>
+          <tr><td>API</td><td>:11434 (Ollama)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>Critical Kernel Requirement</h3>
+    <div class="warn"><strong>AMD RDNA4 requires HWE kernel 6.17+.</strong> The stock Ubuntu 24.04 kernel (6.8) does not support RDNA4. Never upgrade the kernel without verifying RDNA4 compatibility. GRUB param <code>amdgpu.dc=0</code> is required for stability.</div>
+
+    <h3>Disk Layout</h3>
+    <table>
+      <tr><th>Partition</th><th>Mount</th><th>Size</th><th>Used</th><th>Purpose</th></tr>
+      <tr><td><code>/dev/sdb3</code></td><td><code>/</code></td><td>49 GB</td><td>5.6 GB</td><td>OS root</td></tr>
+      <tr><td><code>/dev/sdb4</code></td><td><code>/var</code></td><td>403 GB</td><td>29 GB</td><td>Docker volumes + databases</td></tr>
+      <tr><td><code>tank</code></td><td><code>/mnt/data</code></td><td>3.5 TB</td><td>67 GB</td><td>ZFS mirror (user data)</td></tr>
+    </table>
+  </section>
+
+  <!-- DOCKER -->
+  <section id="docker">
+    <h2>Docker Infrastructure</h2>
+
+    <p><strong>Project root:</strong> <code>~/ha-project/</code><br>
+    <strong>Compose file:</strong> <code>~/ha-project/docker-compose.yml</code><br>
+    <strong>Env file:</strong> <code>~/ha-project/.env.local</code> (symlinked as <code>.env</code>)<br>
+    <strong>Always use:</strong> <code>docker compose</code> (without <code>--env-file</code> — the symlink resolves it)</p>
+
+    <h3>All 25 Containers</h3>
+    <table>
+      <tr><th>Container</th><th>Image</th><th>Port(s)</th><th>Network</th></tr>
+      <tr><td><code>homeassistant</code></td><td>ha/home-assistant:stable</td><td>8123 (host)</td><td>host</td></tr>
+      <tr><td><code>homeassistant-testing</code></td><td>ha/home-assistant:stable</td><td>8124→8123</td><td>bridge</td></tr>
+      <tr><td><code>postgres</code></td><td>postgres:16-alpine</td><td>5432→5432</td><td>bridge</td></tr>
+      <tr><td><code>nextcloud-db</code></td><td>mariadb:10.11</td><td>internal</td><td>bridge</td></tr>
+      <tr><td><code>nextcloud</code></td><td>nextcloud:apache</td><td>8090→80</td><td>bridge</td></tr>
+      <tr><td><code>nginx-proxy</code></td><td>nginx:alpine</td><td>443, 4433, 8443</td><td>bridge</td></tr>
+      <tr><td><code>wg-easy</code></td><td>wg-easy/wg-easy</td><td>51820/udp, 51821</td><td>bridge</td></tr>
+      <tr><td><code>adguardhome</code></td><td>adguard/adguardhome</td><td>53, 3000 (host)</td><td>host</td></tr>
+      <tr><td><code>vaultwarden</code></td><td>vaultwarden/server</td><td>8888→80</td><td>bridge</td></tr>
+      <tr><td><code>duckdns</code></td><td>linuxserver/duckdns</td><td>none</td><td>bridge</td></tr>
+      <tr><td><code>portainer</code></td><td>portainer/portainer-ce</td><td>9000→9000</td><td>bridge</td></tr>
+      <tr><td><code>grocy</code></td><td>linuxserver/grocy</td><td>9283→80</td><td>bridge</td></tr>
+      <tr><td><code>navidrome</code></td><td>deluan/navidrome</td><td>4533→4533</td><td>bridge</td></tr>
+      <tr><td><code>music-assistant</code></td><td>music-assistant/server</td><td>8095, 8097 (host)</td><td>host</td></tr>
+      <tr><td><code>jellyfin</code></td><td>jellyfin/jellyfin</td><td>8096→8096</td><td>bridge</td></tr>
+      <tr><td><code>immich-server</code></td><td>immich-app/immich-server</td><td>2283→2283</td><td>bridge</td></tr>
+      <tr><td><code>immich-machine-learning</code></td><td>immich-app/immich-machine-learning</td><td>internal</td><td>bridge</td></tr>
+      <tr><td><code>immich-postgres</code></td><td>tensorchord/pgvecto-rs:pg14</td><td>internal</td><td>bridge</td></tr>
+      <tr><td><code>immich-redis</code></td><td>redis:6.2-alpine</td><td>internal</td><td>bridge</td></tr>
+      <tr><td><code>yt-po-token</code></td><td>brainicism/bgutil-ytdlp-pot-provider</td><td>4834→4416</td><td>bridge</td></tr>
+      <tr><td><code>backrest</code></td><td>garethgeorge/backrest</td><td>9898→9898</td><td>bridge</td></tr>
+      <tr><td><code>open-webui</code></td><td>open-webui/open-webui</td><td>3333→8080</td><td>bridge</td></tr>
+      <tr><td><code>gitea</code></td><td>gitea/gitea</td><td>3100→3000, 2222→22</td><td>bridge</td></tr>
+      <tr><td><code>homepage</code></td><td>nginx:alpine</td><td>80→80</td><td>bridge</td></tr>
+      <tr><td><code>status-api</code></td><td>ha-project-status-api (local build)</td><td>8081→8081</td><td>bridge</td></tr>
+    </table>
+
+    <h3>Common Docker Commands</h3>
+    <pre><code><span class="comment"># Restart a single service</span>
+docker compose up -d --no-deps &lt;service&gt;
+
+<span class="comment"># View logs (follow)</span>
+docker compose logs -f --tail=50 &lt;service&gt;
+
+<span class="comment"># Update all images and restart</span>
+docker compose pull && docker compose up -d
+
+<span class="comment"># Rebuild status-api after code changes</span>
+docker compose up -d --build --no-deps status-api
+
+<span class="comment"># Shell into a container</span>
+docker exec -it &lt;container&gt; sh
+
+<span class="comment"># Check resource usage</span>
+docker stats --no-stream</code></pre>
+  </section>
+
+  <!-- ZFS -->
+  <section id="zfs">
+    <h2>ZFS Pool — tank</h2>
+    <p>Two 4 TB WD Red drives in a ZFS mirror (RAID-1). Total usable: 3.5 TB. Mount point: <code>/mnt/data</code>.</p>
+
+    <h3>Pool Configuration</h3>
+    <table>
+      <tr><th>Property</th><th>Value</th></tr>
+      <tr><td>Pool name</td><td><code>tank</code></td></tr>
+      <tr><td>Topology</td><td>Mirror (RAID-1)</td></tr>
+      <tr><td>ashift</td><td>12 (4096-byte physical blocks)</td></tr>
+      <tr><td>State</td><td>ONLINE — no errors</td></tr>
+      <tr><td>Disk 1</td><td><code>ata-WDC_WD40EFZZ-68CPAN0_WD-WX52DA53861F</code> (<code>/dev/sda</code>)</td></tr>
+      <tr><td>Disk 2</td><td><code>ata-WDC_WD40EFZZ-68CPAN0_WD-WX52DA5E91VU</code> (<code>/dev/sdc</code>)</td></tr>
+    </table>
+
+    <div class="note">ZFS uses disk IDs (not <code>/dev/sdX</code>) so the pool survives if the drive letter changes after a reboot or cable swap.</div>
+
+    <h3>Datasets</h3>
+    <table>
+      <tr><th>Dataset</th><th>Mount</th><th>Compression</th><th>Used</th><th>atime</th></tr>
+      <tr><td><code>tank/nextcloud</code></td><td><code>/mnt/data/nextcloud</code></td><td>lz4 (1.56×)</td><td>1.4 GB</td><td>on</td></tr>
+      <tr><td><code>tank/music</code></td><td><code>/mnt/data/music</code></td><td>lz4</td><td>3.3 GB</td><td>off</td></tr>
+      <tr><td><code>tank/photos</code></td><td><code>/mnt/data/photos</code></td><td>lz4</td><td>18 GB</td><td>off</td></tr>
+      <tr><td><code>tank/media</code></td><td><code>/mnt/data/media</code></td><td>lz4</td><td>45 GB</td><td>off</td></tr>
+      <tr><td><code>tank/backups</code></td><td><code>/mnt/data/backups</code></td><td>lz4</td><td>23 MB</td><td>on</td></tr>
+      <tr><td><code>tank/shared</code></td><td><code>/mnt/data/shared</code></td><td>lz4</td><td>152 KB</td><td>on</td></tr>
+    </table>
+
+    <h3>ZFS Commands</h3>
+    <pre><code><span class="comment"># Pool health</span>
+zpool status tank
+
+<span class="comment"># List datasets and usage</span>
+zfs list
+
+<span class="comment"># List auto-snapshots</span>
+zfs list -t snapshot | grep zfs-auto
+
+<span class="comment"># Manual snapshot</span>
+zfs snapshot tank/photos@pre-migration-$(date +%Y%m%d)
+
+<span class="comment"># Destroy a snapshot</span>
+zfs destroy tank/photos@snap-name
+
+<span class="comment"># Scrub (run monthly)</span>
+zpool scrub tank</code></pre>
+  </section>
+
+  <!-- DATABASES -->
+  <section id="databases">
+    <h2>Databases</h2>
+
+    <h3>Why DBs are on SSD</h3>
+    <p>All operational databases live in <code>/var/</code> (SSD) for fast random I/O. Only Nextcloud's MariaDB is on ZFS because it co-locates with user data.</p>
+
+    <table>
+      <tr><th>Database</th><th>Engine</th><th>Path (on host)</th><th>Size</th></tr>
+      <tr><td>HA production</td><td>PostgreSQL 16</td><td><code>./postgres/pgdata/</code></td><td>~88 MB</td></tr>
+      <tr><td>HA testing</td><td>PostgreSQL 16 (same instance)</td><td>same container</td><td>—</td></tr>
+      <tr><td>Immich</td><td>pgvecto-rs pg14</td><td><code>./immich-db/</code></td><td>~1.6 GB</td></tr>
+      <tr><td>Nextcloud</td><td>MariaDB 10.11</td><td><code>/mnt/data/nextcloud/db/</code></td><td>—</td></tr>
+      <tr><td>Vaultwarden</td><td>SQLite</td><td><code>./vaultwarden/db.sqlite3</code></td><td>—</td></tr>
+      <tr><td>Navidrome</td><td>SQLite</td><td><code>./navidrome/navidrome.db</code></td><td>—</td></tr>
+      <tr><td>Jellyfin</td><td>SQLite</td><td><code>./jellyfin/config/data/jellyfin.db</code></td><td>—</td></tr>
+      <tr><td>Music Assistant</td><td>SQLite</td><td><code>./music-assistant/library.db</code></td><td>—</td></tr>
+      <tr><td>Grocy</td><td>SQLite</td><td><code>./grocy/data/grocy.db</code></td><td>—</td></tr>
+      <tr><td>Gitea</td><td>SQLite</td><td><code>/app/gitea/~/ha-project/gitea/gitea.db</code>*</td><td>—</td></tr>
+    </table>
+    <p style="font-size:0.8rem;color:var(--muted)">* Gitea DB path is a quirk — the <code>~</code> is a literal directory name inside the container, not a home expansion. The DB lives at this path <em>inside the container's writable layer</em> (not in the bind-mounted volume). If the container is ever recreated, this database needs to be restored from backup.</p>
+
+    <h3>PostgreSQL — Multiple Databases</h3>
+    <pre><code><span class="comment"># Connect to PostgreSQL</span>
+docker exec -it postgres psql -U homeassistant
+
+<span class="comment"># List databases</span>
+\l
+
+<span class="comment"># Switch to HA testing DB</span>
+\c ha_testing</code></pre>
+
+    <h3>Nextcloud DB Dump</h3>
+    <p>A cron job (root, 2:45 AM daily) dumps the MariaDB before the Restic backup run:</p>
+    <pre><code>docker exec nextcloud-db mysqldump -u nextcloud -p&lt;PASS&gt; nextcloud \
+  &gt; ~/ha-project/backrest-dumps/nextcloud-db.sql</code></pre>
+  </section>
+
+  <!-- VOLUMES -->
+  <section id="volumes">
+    <h2>Volume Map</h2>
+
+    <h4>SSD Bind Mounts (inside ~/ha-project/)</h4>
+    <table>
+      <tr><th>Host path</th><th>Container</th><th>Purpose</th></tr>
+      <tr><td><code>./ha-config/production/</code></td><td>homeassistant</td><td>HA production config</td></tr>
+      <tr><td><code>./ha-config/testing/</code></td><td>homeassistant-testing</td><td>HA test config</td></tr>
+      <tr><td><code>./postgres/</code></td><td>postgres</td><td>PostgreSQL data</td></tr>
+      <tr><td><code>./immich-db/</code></td><td>immich-postgres</td><td>Immich DB (pgvecto-rs)</td></tr>
+      <tr><td><code>./nextcloud/config/</code></td><td>nextcloud</td><td>Nextcloud config.php + apps</td></tr>
+      <tr><td><code>./vaultwarden/</code></td><td>vaultwarden</td><td>VW data + attachments</td></tr>
+      <tr><td><code>./adguard/conf/</code></td><td>adguardhome</td><td>AdGuard config YAML</td></tr>
+      <tr><td><code>./wg-easy/</code></td><td>wg-easy</td><td>WireGuard peer configs</td></tr>
+      <tr><td><code>./homepage/</code></td><td>homepage</td><td>Static HTML (read-only)</td></tr>
+      <tr><td><code>./nginx-proxy/nginx.conf</code></td><td>nginx-proxy</td><td>Nginx virtual host config</td></tr>
+      <tr><td><code>./ssl/</code></td><td>nginx-proxy</td><td>SSL certificate files</td></tr>
+      <tr><td><code>./backrest/config/</code></td><td>backrest</td><td>Restic plan config</td></tr>
+    </table>
+
+    <h4>ZFS Bind Mounts (on /mnt/data/)</h4>
+    <table>
+      <tr><th>Host path</th><th>Container</th><th>Purpose</th></tr>
+      <tr><td><code>/mnt/data/nextcloud/data/</code></td><td>nextcloud</td><td>User files</td></tr>
+      <tr><td><code>/mnt/data/nextcloud/db/</code></td><td>nextcloud-db</td><td>MariaDB data</td></tr>
+      <tr><td><code>/mnt/data/nextcloud/ha-media/</code></td><td>homeassistant</td><td>HA media files</td></tr>
+      <tr><td><code>/mnt/data/backups/</code></td><td>homeassistant</td><td>HA backup storage</td></tr>
+      <tr><td><code>/mnt/data/music/</code></td><td>navidrome</td><td>Music library (read-only)</td></tr>
+      <tr><td><code>/mnt/data/media/</code></td><td>jellyfin</td><td>Movies & TV</td></tr>
+      <tr><td><code>/mnt/data/photos/</code></td><td>immich-server, backrest</td><td>Immich upload location</td></tr>
+    </table>
+  </section>
+
+  <!-- NGINX -->
+  <section id="nginx">
+    <h2>Nginx SSL Proxy</h2>
+    <p>Container <code>nginx-proxy</code> terminates all inbound HTTPS before routing to backend containers. Config: <code>./nginx-proxy/nginx.conf</code>.</p>
+
+    <table>
+      <tr><th>Incoming</th><th>Backend</th><th>Notes</th></tr>
+      <tr><td><code>:443</code> (HTTPS)</td><td><code>vaultwarden:80</code></td><td>WebSocket support for live sync</td></tr>
+      <tr><td><code>:4433</code> (HTTPS)</td><td><code>immich-server:2283</code></td><td><code>client_max_body_size 50000M</code></td></tr>
+      <tr><td><code>:8443</code> (HTTPS)</td><td><code>nextcloud:80</code></td><td><code>client_max_body_size 10G</code></td></tr>
+      <tr><td><code>:80</code> (HTTP)</td><td>→ redirect</td><td>301 to HTTPS</td></tr>
+    </table>
+
+    <pre><code><span class="comment"># Test nginx config</span>
+docker exec nginx-proxy nginx -t
+
+<span class="comment"># Reload nginx (after config change, no downtime)</span>
+docker exec nginx-proxy nginx -s reload
+
+<span class="comment"># After cert renewal</span>
+docker restart nginx-proxy</code></pre>
+  </section>
+
+  <!-- UFW -->
+  <section id="ufw">
+    <h2>UFW Firewall</h2>
+    <p>Default policy: <strong>deny incoming</strong>, allow outgoing. Managed with <code>ufw</code>.</p>
+
+    <table>
+      <tr><th>Port</th><th>Proto</th><th>Service</th></tr>
+      <tr><td>22</td><td>TCP</td><td>SSH</td></tr>
+      <tr><td>53</td><td>TCP+UDP</td><td>AdGuard DNS</td></tr>
+      <tr><td>80</td><td>TCP</td><td>Homepage</td></tr>
+      <tr><td>443</td><td>TCP</td><td>Vaultwarden HTTPS</td></tr>
+      <tr><td>3000</td><td>TCP</td><td>AdGuard web UI</td></tr>
+      <tr><td>3333</td><td>TCP</td><td>Open WebUI</td></tr>
+      <tr><td>4433</td><td>TCP</td><td>Immich HTTPS</td></tr>
+      <tr><td>4533</td><td>TCP</td><td>Navidrome</td></tr>
+      <tr><td>4834</td><td>TCP</td><td>YT PO Token</td></tr>
+      <tr><td>8081</td><td>TCP</td><td>Status API</td></tr>
+      <tr><td>8095</td><td>TCP</td><td>Music Assistant</td></tr>
+      <tr><td>8096</td><td>TCP</td><td>Jellyfin</td></tr>
+      <tr><td>8097</td><td>TCP</td><td>Music Assistant stream</td></tr>
+      <tr><td>8123</td><td>TCP</td><td>Home Assistant</td></tr>
+      <tr><td>8124</td><td>TCP</td><td>HA Testing</td></tr>
+      <tr><td>8443</td><td>TCP</td><td>Nextcloud HTTPS</td></tr>
+      <tr><td>9000</td><td>TCP</td><td>Portainer</td></tr>
+      <tr><td>51820</td><td>UDP</td><td>WireGuard VPN</td></tr>
+      <tr><td>51821</td><td>TCP</td><td>WireGuard web UI</td></tr>
+      <tr><td>5055</td><td>TCP</td><td>Jellyseerr</td></tr>
+      <tr><td>6767</td><td>TCP</td><td>Bazarr</td></tr>
+      <tr><td>6881</td><td>TCP+UDP</td><td>qBittorrent torrents</td></tr>
+      <tr><td>7878</td><td>TCP</td><td>Radarr</td></tr>
+      <tr><td>8080</td><td>TCP</td><td>qBittorrent web UI</td></tr>
+      <tr><td>8191</td><td>TCP</td><td>FlareSolverr</td></tr>
+      <tr><td>8686</td><td>TCP</td><td>Lidarr</td></tr>
+      <tr><td>8989</td><td>TCP</td><td>Sonarr</td></tr>
+      <tr><td>9696</td><td>TCP</td><td>Prowlarr</td></tr>
+    </table>
+
+    <pre><code><span class="comment"># Add a new port</span>
+sudo ufw allow 9283/tcp comment 'Grocy'
+
+<span class="comment"># Check current rules</span>
+sudo ufw status verbose
+
+<span class="comment"># Remove a rule</span>
+sudo ufw delete allow 8090/tcp</code></pre>
+  </section>
+
+  <!-- DNS -->
+  <section id="dns">
+    <h2>DNS — AdGuard Home</h2>
+    <p>AdGuard runs in <strong>host network mode</strong>. It handles DNS for all LAN devices and the Docker bridge network.</p>
+
+    <h3>Key Settings</h3>
+    <table>
+      <tr><th>Setting</th><th>Value</th></tr>
+      <tr><td>Bind address</td><td><code>0.0.0.0:53</code></td></tr>
+      <tr><td>Web UI</td><td><code>0.0.0.0:3000</code></td></tr>
+      <tr><td>Config file</td><td><code>./adguard/conf/AdGuardHome.yaml</code> (root-owned)</td></tr>
+      <tr><td>Filter rules</td><td>~162,000 active</td></tr>
+      <tr><td>DNS-over-HTTPS upstream</td><td>Cloudflare / Quad9</td></tr>
+    </table>
+
+    <h3>DNS Rewrites</h3>
+    <table>
+      <tr><th>Domain</th><th>Resolves to</th><th>Purpose</th></tr>
+      <tr><td><code>casamatamoros.duckdns.org</code></td><td><code>192.168.1.200</code></td><td>LAN hairpin — HTTPS services work locally</td></tr>
+    </table>
+
+    <div class="warn"><strong>Do not use sed or direct file edits on AdGuardHome.yaml.</strong> Use the AdGuard web UI. The YAML has strict format requirements and root ownership. Edit only through the web interface at <code>http://192.168.1.200:3000</code>.</div>
+
+    <h3>WireGuard DNS</h3>
+    <p>VPN clients use <code>172.18.0.1</code> (Docker bridge gateway) as their DNS — this routes through AdGuard, so VPN clients get ad-blocking and the same DNS rewrites as LAN clients.</p>
+  </section>
+
+  <!-- WIREGUARD -->
+  <section id="wireguard">
+    <h2>WireGuard VPN</h2>
+    <p>Managed by <code>wg-easy</code> container. UI at <code>http://192.168.1.200:51821</code>.</p>
+
+    <table>
+      <tr><th>Setting</th><th>Value</th></tr>
+      <tr><td>Server hostname</td><td><code>casamatamoros.duckdns.org</code> (env: <code>WG_HOST</code>)</td></tr>
+      <tr><td>VPN subnet</td><td><code>10.8.0.0/24</code></td></tr>
+      <tr><td>UDP port</td><td>51820</td></tr>
+      <tr><td>DNS for clients</td><td><code>172.18.0.1</code></td></tr>
+      <tr><td>Allowed IPs</td><td><code>10.8.0.0/24, 192.168.1.0/24, 172.18.0.1/32</code></td></tr>
+      <tr><td>Password</td><td>bcrypt hash in <code>WG_PASSWORD_HASH</code> env var</td></tr>
+    </table>
+
+    <h3>Active Peers</h3>
+    <table>
+      <tr><th>Name</th><th>VPN IP</th><th>Device</th><th>Notes</th></tr>
+      <tr><td>EM-Alberto</td><td>10.8.0.2</td><td>iPhone</td><td>On-demand for all non-home SSIDs</td></tr>
+    </table>
+
+    <h3>Adding a New Peer</h3>
+    <p>Open the wg-easy UI → New Client. The QR code can be scanned directly from the WireGuard iOS/Android app.</p>
+
+    <h3>iOS NAT64 Note</h3>
+    <p>When iOS uses cellular with NAT64 (IPv6-only), the WireGuard endpoint must be an IPv4 address — <code>casamatamoros.duckdns.org</code> resolves to IPv4, which works. If you switch to a static IP, update <code>WG_HOST</code> in <code>.env.local</code> and restart <code>wg-easy</code>.</p>
+  </section>
+
+  <!-- SSL -->
+  <section id="ssl">
+    <h2>SSL Certificates</h2>
+
+    <table>
+      <tr><th>File</th><th>Domain</th><th>Issuer</th><th>Expires</th></tr>
+      <tr><td><code>ssl/vault-zerossl-fullchain.crt</code></td><td><code>casamatamoros.duckdns.org</code></td><td>Let's Encrypt R13</td><td>2026-08-19</td></tr>
+      <tr><td><code>ssl/vault-zerossl.key</code></td><td>—</td><td>—</td><td>—</td></tr>
+    </table>
+
+    <p>This single certificate covers all 3 HTTPS virtual hosts (Vaultwarden :443, Immich :4433, Nextcloud :8443) because they all share the same domain.</p>
+
+    <h3>Auto-Renewal</h3>
+    <p>Renewal is handled by <code>acme.sh</code> via a user cron job (2:07 AM daily). After renewal, nginx-proxy must be restarted to pick up the new cert.</p>
+
+    <pre><code><span class="comment"># Check cert expiry</span>
+openssl x509 -in ~/ha-project/ssl/vault-zerossl-fullchain.crt -noout -dates
+
+<span class="comment"># Manual renew</span>
+~/.acme.sh/acme.sh --renew -d casamatamoros.duckdns.org --force
+
+<span class="comment"># After renewal, restart nginx to load new cert</span>
+docker restart nginx-proxy</code></pre>
+
+    <div class="tip"><strong>acme.sh uses Let's Encrypt by default.</strong> Certs are 90-day. The cron renewal runs daily and renews 30 days before expiry.</div>
+  </section>
+
+  <!-- HOME ASSISTANT -->
+  <section id="homeassistant">
+    <h2>Home Assistant</h2>
+
+    <h3>Two Instances</h3>
+    <table>
+      <tr><th>Instance</th><th>Port</th><th>DB name</th><th>Config path</th></tr>
+      <tr><td>Production</td><td>8123 (host net)</td><td><code>ha_production</code></td><td><code>./ha-config/production/</code></td></tr>
+      <tr><td>Testing</td><td>8124</td><td><code>ha_testing</code></td><td><code>./ha-config/testing/</code></td></tr>
+    </table>
+
+    <p>Both instances share the same <code>postgres</code> container. The recorder uses <code>db_url: postgresql://homeassistant:&lt;pass&gt;@localhost/ha_production</code> in <code>configuration.yaml</code>.</p>
+
+    <h3>Host Network Requirement</h3>
+    <p>HA uses host network mode because it needs to discover devices via mDNS/SSDP/Zeroconf on the LAN. In bridge network mode, HA can't see devices like Lutron, Sonos, or smart TVs.</p>
+
+    <h3>Volumes</h3>
+    <table>
+      <tr><th>Host</th><th>Container</th><th>Notes</th></tr>
+      <tr><td><code>./ha-config/production/</code></td><td><code>/config</code></td><td>All YAML configs, automations, integrations</td></tr>
+      <tr><td><code>/mnt/data/nextcloud/ha-media</code></td><td><code>/config/media</code></td><td>Media files accessible to HA from Nextcloud ZFS dataset</td></tr>
+      <tr><td><code>/mnt/data/backups</code></td><td><code>/config/backups</code></td><td>HA backup destination on ZFS</td></tr>
+    </table>
+
+    <h3>Updating HA Config Files</h3>
+    <pre><code><span class="comment"># Copy a YAML file to HA config (use SCP, never heredoc — Jinja2 {{ }} breaks shell)</span>
+scp automations.yaml matamoros-local:/tmp/
+docker cp /tmp/automations.yaml homeassistant:/config/
+
+<span class="comment"># Reload config without restart</span>
+<span class="comment"># In HA UI: Developer Tools → YAML → Reload automations</span>
+
+<span class="comment"># Or via HA CLI inside container</span>
+docker exec homeassistant ha core check</code></pre>
+  </section>
+
+  <!-- NEXTCLOUD -->
+  <section id="nextcloud">
+    <h2>Nextcloud</h2>
+
+    <table>
+      <tr><th>Setting</th><th>Value</th></tr>
+      <tr><td>Internal port</td><td>8090 (via nginx-proxy on :8443)</td></tr>
+      <tr><td>DB</td><td>MariaDB 10.11 (<code>nextcloud-db</code>)</td></tr>
+      <tr><td>User data</td><td><code>/mnt/data/nextcloud/data/</code> (ZFS)</td></tr>
+      <tr><td>DB data</td><td><code>/mnt/data/nextcloud/db/</code> (ZFS)</td></tr>
+      <tr><td>Config</td><td><code>./nextcloud/config/config.php</code></td></tr>
+    </table>
+
+    <h3>Key config.php Settings</h3>
+    <pre><code><span class="str">'trusted_domains'</span> => [<span class="str">'192.168.1.200'</span>, <span class="str">'casamatamoros.duckdns.org'</span>],
+<span class="str">'overwriteprotocol'</span> => <span class="str">'https'</span>,
+<span class="str">'overwritehost'</span> => <span class="str">'casamatamoros.duckdns.org:8443'</span>,</code></pre>
+
+    <h3>OCC Commands</h3>
+    <pre><code><span class="comment"># Run any occ command</span>
+docker exec -u www-data nextcloud php /var/www/html/occ &lt;command&gt;
+
+<span class="comment"># Scan user files</span>
+docker exec -u www-data nextcloud php /var/www/html/occ files:scan --all
+
+<span class="comment"># Add trusted domain</span>
+docker exec -u www-data nextcloud php /var/www/html/occ \
+  config:system:set trusted_domains 3 --value=&lt;domain&gt;
+
+<span class="comment"># Check maintenance mode</span>
+docker exec -u www-data nextcloud php /var/www/html/occ maintenance:mode</code></pre>
+  </section>
+
+  <!-- IMMICH -->
+  <section id="immich">
+    <h2>Immich</h2>
+
+    <table>
+      <tr><th>Setting</th><th>Value</th></tr>
+      <tr><td>Internal port</td><td>2283 (via nginx-proxy on :4433)</td></tr>
+      <tr><td>Upload path</td><td><code>/mnt/data/photos</code> (ZFS tank/photos)</td></tr>
+      <tr><td>DB</td><td>pgvecto-rs pg14 (<code>immich-postgres</code>)</td></tr>
+      <tr><td>DB path</td><td><code>./immich-db/</code> (SSD)</td></tr>
+    </table>
+
+    <h3>Technical Notes</h3>
+    <ul>
+      <li><code>DB_URL</code> uses <code>sslmode=disable</code> — required by pgvecto-rs with Docker bridge</li>
+      <li><code>wal_compression=on</code> (not <code>lz4</code>) — pg14 requires boolean value</li>
+      <li><code>shared_buffers=512MB</code>, <code>max_wal_size=2GB</code></li>
+      <li>Machine learning container handles face detection; runs on the same server (CPU inference)</li>
+    </ul>
+  </section>
+
+  <!-- MEDIA -->
+  <section id="media-svcs">
+    <h2>Media Stack</h2>
+
+    <h3>Jellyfin — GPU Transcoding</h3>
+    <p>Jellyfin uses the AMD GPU for hardware transcoding via VAAPI. The device <code>/dev/dri/renderD128</code> is passed into the container with the <code>render</code> group (GID 993).</p>
+    <pre><code><span class="comment"># Verify GPU is working</span>
+docker exec jellyfin vainfo 2>&1 | grep VAProfile | head -10
+
+<span class="comment"># Check render device exists</span>
+ls -la /dev/dri/</code></pre>
+
+    <h3>Navidrome — Music Scan</h3>
+    <p>The <code>/mnt/data/music</code> path is mounted read-only. After adding music via SFTP, trigger a scan:</p>
+    <pre><code><span class="comment"># In Navidrome UI: menu ☰ → Scan Library</span>
+<span class="comment"># Or via API</span>
+curl -u admin:&lt;pass&gt; http://192.168.1.200:4533/rest/startScan.view?v=1.16.1&c=scan</code></pre>
+
+    <h3>Music Assistant</h3>
+    <p>Runs in host network mode for multicast device discovery. The YT PO Token service at <code>http://192.168.1.200:4834/get_pot</code> provides YouTube PO tokens to avoid rate limiting. Tokens expire periodically — if YouTube Music stops working, the cookies in MA settings need refreshing.</p>
+  </section>
+
+  <!-- ARR STACK -->
+  <section id="arr-stack">
+    <h2>*arr Stack — Media Library Automation</h2>
+    <p>Added 2026-05-30. Seven containers that automate downloading, organizing, and enriching the media library. All data routes through <code>/mnt/data</code> (ZFS tank) to support hardlinks — files are never duplicated between downloads and final library.</p>
+
+    <h3>Architecture</h3>
+    <pre><code><span class="comment"># Download flow</span>
+Prowlarr (indexers) → Radarr/Sonarr/Lidarr → qBittorrent → /mnt/data/downloads/
+                                                                    ↓ (hardlink/move)
+                                        /mnt/data/media/  ← Jellyfin reads this
+                                        /mnt/data/music/  ← Navidrome reads this
+
+Bazarr → watches Radarr/Sonarr → downloads subtitles into same folders
+Jellyseerr → family request UI → calls Radarr/Sonarr API → triggers download</code></pre>
+
+    <h3>Container Map</h3>
+    <table>
+      <tr><th>Container</th><th>Image</th><th>Port</th><th>Purpose</th></tr>
+      <tr><td><code>flaresolverr</code></td><td>flaresolverr/flaresolverr</td><td>8191</td><td>CloudFlare bypass proxy — required by most indexers</td></tr>
+      <tr><td><code>prowlarr</code></td><td>linuxserver/prowlarr</td><td>9696</td><td>Indexer manager — syncs sources to all *arr apps</td></tr>
+      <tr><td><code>qbittorrent</code></td><td>linuxserver/qbittorrent</td><td>8080, 6881/tcp+udp</td><td>Download client</td></tr>
+      <tr><td><code>radarr</code></td><td>linuxserver/radarr</td><td>7878</td><td>Movie collection manager</td></tr>
+      <tr><td><code>sonarr</code></td><td>linuxserver/sonarr</td><td>8989</td><td>TV series manager</td></tr>
+      <tr><td><code>lidarr</code></td><td>linuxserver/lidarr</td><td>8686</td><td>Music collection manager</td></tr>
+      <tr><td><code>bazarr</code></td><td>linuxserver/bazarr</td><td>6767</td><td>Subtitle downloader</td></tr>
+      <tr><td><code>jellyseerr</code></td><td>fallenbagel/jellyseerr</td><td>5055</td><td>Family request UI (integrates with Jellyfin)</td></tr>
+    </table>
+
+    <h3>Volume Design — Why <code>/mnt/data:/data</code></h3>
+    <p>Radarr, Sonarr, Lidarr, and Bazarr all mount <code>/mnt/data:/data</code>. This is critical: when qBittorrent finishes a download in <code>/mnt/data/downloads/</code> and Radarr moves it to <code>/mnt/data/media/</code>, the operation is a <strong>hardlink</strong> (not a copy) because both paths are on the same ZFS dataset. Zero extra disk space used during import.</p>
+
+    <table>
+      <tr><th>Inside container</th><th>Host path</th><th>Used by</th></tr>
+      <tr><td><code>/data/downloads/</code></td><td><code>/mnt/data/downloads/</code></td><td>qBittorrent saves here; *arr apps import from here</td></tr>
+      <tr><td><code>/data/media/</code></td><td><code>/mnt/data/media/</code></td><td>Radarr (movies), Sonarr (TV) — Jellyfin root</td></tr>
+      <tr><td><code>/data/music/</code></td><td><code>/mnt/data/music/</code></td><td>Lidarr — Navidrome root</td></tr>
+      <tr><td><code>/downloads/</code></td><td><code>/mnt/data/downloads/</code></td><td>qBittorrent only (simpler mount)</td></tr>
+    </table>
+
+    <h3>ZFS Dataset — tank/downloads</h3>
+    <p>A dedicated ZFS dataset was created for downloads:</p>
+    <pre><code>zfs create -o atime=off tank/downloads
+<span class="comment"># Mountpoint: /mnt/data/downloads/</span>
+<span class="comment"># Subdirs: /mnt/data/downloads/complete/, /mnt/data/downloads/incomplete/</span></code></pre>
+
+    <h3>Initial Setup Steps (one-time)</h3>
+    <p>After containers first start, configure in this order:</p>
+    <ol>
+      <li><strong>Prowlarr</strong> (<code>:9696</code>) → Settings → Indexers → Add indexers (1337x, RARBG mirrors, etc.)</li>
+      <li><strong>Prowlarr</strong> → Settings → Apps → Add Radarr, Sonarr, Lidarr (use API keys from each app)</li>
+      <li><strong>qBittorrent</strong> (<code>:8080</code>) → Settings → Downloads → Default save path: <code>/downloads/complete</code></li>
+      <li><strong>Radarr</strong> (<code>:7878</code>) → Settings → Download Clients → Add qBittorrent (<code>qbittorrent:8080</code>)</li>
+      <li><strong>Radarr</strong> → Settings → Media Management → Root folder: <code>/data/media/</code></li>
+      <li><strong>Sonarr</strong> (<code>:8989</code>) → same as Radarr but root folder: <code>/data/media/</code></li>
+      <li><strong>Lidarr</strong> (<code>:8686</code>) → root folder: <code>/data/music/</code></li>
+      <li><strong>Bazarr</strong> (<code>:6767</code>) → connect to Radarr and Sonarr via their API keys</li>
+      <li><strong>Jellyseerr</strong> (<code>:5055</code>) → sign in with Jellyfin → connect Radarr and Sonarr</li>
+    </ol>
+
+    <h3>qBittorrent Initial Password</h3>
+    <p>On first run, qBittorrent generates a temporary password logged to the container:</p>
+    <pre><code>docker logs qbittorrent 2>&1 | grep -i password</code></pre>
+    <p>Set a permanent password immediately in qBittorrent → Tools → Options → Web UI.</p>
+
+    <h3>Navidrome Rescan After Lidarr Import</h3>
+    <p>After Lidarr imports music to <code>/data/music/</code>, Navidrome needs to rescan. Configure a Lidarr connection script or trigger manually: Navidrome UI → menu → Scan Library. Alternatively, set Navidrome's <code>ND_SCANSCHEDULE</code> to <code>1h</code> (already configured) so it auto-scans hourly.</p>
+
+    <h3>UFW Ports Added</h3>
+    <table>
+      <tr><th>Port</th><th>Service</th></tr>
+      <tr><td>5055</td><td>Jellyseerr</td></tr>
+      <tr><td>6767</td><td>Bazarr</td></tr>
+      <tr><td>6881 TCP+UDP</td><td>qBittorrent (torrents)</td></tr>
+      <tr><td>7878</td><td>Radarr</td></tr>
+      <tr><td>8080</td><td>qBittorrent web UI</td></tr>
+      <tr><td>8191</td><td>FlareSolverr</td></tr>
+      <tr><td>8686</td><td>Lidarr</td></tr>
+      <tr><td>8989</td><td>Sonarr</td></tr>
+      <tr><td>9696</td><td>Prowlarr</td></tr>
+    </table>
+  </section>
+
+  <!-- ARR LESSONS LEARNED -->
+  <section id="arr-lessons">
+    <h2>*arr Stack — Lessons Learned</h2>
+    <p>Issues encountered during initial setup on 2026-05-31 and their fixes. Keep this as reference for future installs.</p>
+
+    <h3>1. qBittorrent IP Ban on First Login</h3>
+    <p><strong>Symptom:</strong> "Unauthorized" or "Load failed" in browser despite correct credentials.<br>
+    <strong>Cause:</strong> qBittorrent bans the source IP after several failed login attempts.<br>
+    <strong>Fix:</strong> Add to <code>qbittorrent/qBittorrent/qBittorrent.conf</code> under <code>[Preferences]</code> and restart:</p>
+    <pre><code>WebUI\LocalHostAuth=false
+WebUI\AuthSubnetWhitelist=192.168.1.0/24
+WebUI\AuthSubnetWhitelistEnabled=true</code></pre>
+    <p>Set a permanent password immediately after getting in.</p>
+
+    <h3>2. CloudFlare Blocks Indexers — FlareSolverr Required</h3>
+    <p><strong>Symptom:</strong> "Unable to connect to indexer, blocked by CloudFlare Protection" in Prowlarr.<br>
+    <strong>Cause:</strong> Major indexers (1337x, etc.) use CloudFlare anti-bot protection.<br>
+    <strong>Fix:</strong> Add <code>flaresolverr</code> container (port 8191), configure in Prowlarr as a proxy, assign <code>flaresolverr</code> tag to affected indexers. YTS and TorrentGalaxy were unavailable at install time (server-side issues, not config).</p>
+
+    <h3>3. Sonarr/Radarr Can't Import — Path Mapping Missing</h3>
+    <p><strong>Symptom:</strong> Downloads complete but show "completed | warning" in queue. Error: <em>"No files found are eligible for import in /downloads/..."</em><br>
+    <strong>Cause:</strong> qBittorrent reports download paths as <code>/downloads/...</code> (its mount) but Sonarr/Radarr access files at <code>/data/downloads/...</code> (their mount). Without Remote Path Mapping, they can't locate the files.<br>
+    <strong>Fix:</strong> In each *arr app → Settings → Download Clients → qBittorrent → Remote Path Mappings:</p>
+    <table>
+      <tr><th>Field</th><th>Value</th></tr>
+      <tr><td>Remote Host</td><td><code>qbittorrent</code></td></tr>
+      <tr><td>Remote Path</td><td><code>/downloads/</code></td></tr>
+      <tr><td>Local Path</td><td><code>/data/downloads/</code></td></tr>
+    </table>
+    <div class="warn"><strong>This is mandatory</strong> for any *arr + qBittorrent setup where containers mount the same host folder at different container paths.</div>
+
+    <h3>4. Jellyfin Library Empty After Moving Files or Recreating Library</h3>
+    <p><strong>Symptom:</strong> Library shows 0 items even though files exist and Jellyfin can see them inside the container. Scan completes in 5-6 seconds with no output.<br>
+    <strong>Cause:</strong> Jellyfin's <code>AncestorIds</code> table links media items to their parent <code>CollectionFolder</code> (library). When a library is deleted/recreated or files are moved to a subfolder, the scan creates <code>Folder</code> items but sometimes doesn't update the <code>AncestorIds</code> chain connecting them to the <code>CollectionFolder</code>. Items exist in the DB but are orphaned from the library UI.<br>
+    <strong>Fix:</strong> Manually insert the missing ancestor links:</p>
+    <pre><code><span class="comment"># Stop Jellyfin first, then:</span>
+sudo sqlite3 ~/ha-project/jellyfin/config/data/jellyfin.db
+
+<span class="comment">-- Find your CollectionFolder ID:</span>
+SELECT Id, Name FROM BaseItems
+WHERE type='MediaBrowser.Controller.Entities.CollectionFolder';
+
+<span class="comment">-- Find the physical Folder ID:</span>
+SELECT Id, Name, Path FROM BaseItems
+WHERE type='MediaBrowser.Controller.Entities.Folder' AND Path LIKE '%/media/Movies%';
+
+<span class="comment">-- Insert the missing links:</span>
+INSERT OR IGNORE INTO AncestorIds (ItemId, ParentItemId)
+VALUES ('<Folder_ID>', '<CollectionFolder_ID>');
+
+INSERT OR IGNORE INTO AncestorIds (ItemId, ParentItemId)
+SELECT Id, '<CollectionFolder_ID>'
+FROM BaseItems WHERE Path LIKE '%/media/Movies%';</code></pre>
+    <div class="note"><strong>Prevention:</strong> Don't delete and recreate libraries unless necessary. If moving files, update the path in the Jellyfin UI and run a scan rather than recreating the library.</div>
+
+    <h3>5. Jellyseerr Setup Wizard — Continue Button Stays Grayed</h3>
+    <p><strong>Symptom:</strong> After filling in Jellyfin settings in the setup wizard, "Continue" stays disabled.<br>
+    <strong>Cause:</strong> Entering an API key manually triggers a validation that fails. The auto-generated key from the login step is sufficient but entering any value in the field blocks the button.<br>
+    <strong>Fix:</strong> Leave the API key field <strong>completely empty</strong> → Save Changes → Continue. If stuck, reset:</p>
+    <pre><code>docker stop jellyseerr
+sudo rm -rf ~/ha-project/jellyseerr/*
+docker start jellyseerr</code></pre>
+
+    <h3>6. Jellyfin Database Location (v10.9+)</h3>
+    <p>In Jellyfin 10.9+, the library database is <code>jellyfin.db</code> (not <code>library.db</code>). It's root-owned and requires <code>sudo sqlite3</code>. Always stop Jellyfin before modifying:</p>
+    <pre><code>docker stop jellyfin
+sudo sqlite3 ~/ha-project/jellyfin/config/data/jellyfin.db '.tables'
+docker start jellyfin</code></pre>
+  </section>
+
+  <!-- OPS -->
+  <section id="ops-svcs">
+    <h2>Ops Stack</h2>
+
+    <h3>Gitea</h3>
+    <p>Self-hosted Git. Admin user: <code>alb2m2</code>. <strong>Important:</strong> The SQLite database lives inside the container's writable layer (not in the bind-mounted volume) due to a path quirk with <code>~</code> in <code>app.ini</code>. If the container is ever recreated, restore the DB from backup first.</p>
+
+    <pre><code><span class="comment"># Generate an API token via CLI (from inside container)</span>
+docker exec --user 1000:1000 -e HOME=/data/git -w /app/gitea gitea \
+  gitea admin user generate-access-token \
+  --username alb2m2 --token-name &lt;name&gt; --raw --scopes write:repository,write:user</code></pre>
+
+    <h3>Status API</h3>
+    <p>Custom Python/Flask service built from <code>./status-api/app.py</code>. Mounts the Docker socket and host root filesystem (read-only) to collect metrics.</p>
+
+    <table>
+      <tr><th>Endpoint</th><th>Returns</th></tr>
+      <tr><td><code>/status</code></td><td>Container states, system stats (CPU/RAM/disk), hostname</td></tr>
+      <tr><td><code>/backups</code></td><td>Restic last-backup.json + ZFS dataset usage</td></tr>
+      <tr><td><code>/contacts</code></td><td>Nextcloud CardDAV family-contacts</td></tr>
+      <tr><td><code>/news?user=&lt;name&gt;</code></td><td>RSS feeds per user profile</td></tr>
+      <tr><td><code>/stocks</code></td><td>Market quotes (Webull)</td></tr>
+      <tr><td><code>/events</code></td><td>CalDAV today's events</td></tr>
+      <tr><td><code>/location</code></td><td>Home lat/lon + city from HA config</td></tr>
+      <tr><td><code>/ha_stats</code></td><td>HA entity count by availability</td></tr>
+    </table>
+
+    <pre><code><span class="comment"># Rebuild after code change</span>
+docker compose up -d --build --no-deps status-api</code></pre>
+  </section>
+
+  <!-- BACKUPS -->
+  <section id="backups">
+    <h2>Restic → Backblaze B2</h2>
+    <p>Managed by the Backrest container (UI at <code>http://192.168.1.200:9898</code>). Runs daily at 3:00 AM.</p>
+
+    <table>
+      <tr><th>Property</th><th>Value</th></tr>
+      <tr><td>Backend</td><td>Backblaze B2</td></tr>
+      <tr><td>Bucket</td><td><code>matamoros-backups</code></td></tr>
+      <tr><td>Endpoint</td><td><code>s3.us-east-005.backblazeb2.com</code></td></tr>
+      <tr><td>Credentials</td><td><code>/etc/restic/b2.env</code> (root-owned)</td></tr>
+      <tr><td>Retention</td><td>7 daily, 4 weekly, 12 monthly</td></tr>
+    </table>
+
+    <h3>What Gets Backed Up</h3>
+    <table>
+      <tr><th>Source</th><th>Size</th><th>Notes</th></tr>
+      <tr><td><code>/home/amatamoros/ha-project/</code></td><td>~30 GB</td><td>All configs, compose, SQLite DBs, Nextcloud DB dump</td></tr>
+      <tr><td><code>/mnt/data/photos</code></td><td>18 GB</td><td>Immich photo library</td></tr>
+      <tr><td><code>/mnt/data/nextcloud</code></td><td>1.4 GB</td><td>Nextcloud files + DB dump</td></tr>
+    </table>
+
+    <h3>Monitoring</h3>
+    <p>Backrest writes <code>./backrest/config/last-backup.json</code> after each run. The status-api reads this and exposes it at <code>/backups</code> — the homepage Monitor displays the result.</p>
+
+    <pre><code><span class="comment"># Check last backup status</span>
+curl http://192.168.1.200:8081/backups | python3 -m json.tool
+
+<span class="comment"># Open Backrest UI</span>
+<span class="comment"># http://192.168.1.200:9898</span></code></pre>
+  </section>
+
+  <!-- SNAPSHOTS -->
+  <section id="snapshots">
+    <h2>ZFS Auto-Snapshots</h2>
+    <p><code>zfs-auto-snapshot</code> runs via cron (not systemd — this is normal on Ubuntu 24.04).</p>
+
+    <table>
+      <tr><th>Frequency</th><th>Retention</th></tr>
+      <tr><td>Every 15 min</td><td>4 snapshots</td></tr>
+      <tr><td>Hourly</td><td>24 snapshots</td></tr>
+      <tr><td>Daily</td><td>31 snapshots</td></tr>
+      <tr><td>Weekly</td><td>8 snapshots</td></tr>
+      <tr><td>Monthly</td><td>12 snapshots</td></tr>
+    </table>
+
+    <pre><code><span class="comment"># List recent snapshots</span>
+zfs list -t snapshot | tail -20
+
+<span class="comment"># Manual snapshot before a risky change</span>
+zfs snapshot tank/photos@pre-migration-$(date +%Y%m%d)
+
+<span class="comment"># Restore a file from snapshot (clone dataset)</span>
+zfs clone tank/photos@2026-05-29-daily tank/photos-restore
+ls /mnt/data/photos-restore/  <span class="comment"># browse files here</span>
+zfs destroy tank/photos-restore  <span class="comment"># cleanup when done</span></code></pre>
+  </section>
+
+  <!-- CRON -->
+  <section id="cron">
+    <h2>Cron Jobs</h2>
+    <table>
+      <tr><th>Schedule</th><th>User</th><th>Command</th><th>Purpose</th></tr>
+      <tr><td><code>7 2 * * *</code></td><td>amatamoros</td><td><code>acme.sh --cron</code></td><td>SSL cert renewal check</td></tr>
+      <tr><td><code>45 2 * * *</code></td><td>root</td><td><code>nextcloud-db-dump.sh</code></td><td>MariaDB dump before backup</td></tr>
+      <tr><td>3:00 AM</td><td>(Backrest)</td><td>Restic backup plan</td><td>Backup to B2</td></tr>
+      <tr><td>auto</td><td>(cron)</td><td>zfs-auto-snapshot</td><td>ZFS local snapshots</td></tr>
+    </table>
+  </section>
+
+  <!-- HOMEPAGE -->
+  <section id="homepage-arch">
+    <h2>Homepage Architecture</h2>
+    <p>Served by the <code>homepage</code> container — plain nginx serving static HTML from <code>./homepage/</code> as a read-only bind mount. Changes to files in that directory are live immediately without restarting the container.</p>
+
+    <h3>Files</h3>
+    <table>
+      <tr><th>File</th><th>Purpose</th></tr>
+      <tr><td><code>index.html</code></td><td>Family View — multi-user portal</td></tr>
+      <tr><td><code>admin.html</code></td><td>System Monitor — admin dashboard</td></tr>
+      <tr><td><code>docs-user.html</code></td><td>User Guide (this document's counterpart)</td></tr>
+      <tr><td><code>docs-dev.html</code></td><td>This document</td></tr>
+      <tr><td><code>about.html</code></td><td>About this system</td></tr>
+      <tr><td><code>help.html</code></td><td>Photo sync, Nextcloud user creation guides</td></tr>
+    </table>
+
+    <h3>Family View — User Profiles</h3>
+    <p>User preference is stored in <code>localStorage</code> (<code>hcc_user</code>). The JS function <code>applyUserPermissions(name)</code> shows/hides sections and applies the user's CSS theme. Alberto is the only user who sees the Admin section.</p>
+
+    <h3>Deploying Homepage Changes</h3>
+    <pre><code><span class="comment"># Deploy from Mac (bind mount is read-only on container, but writable on host)</span>
+scp Clients/matamoros-home/homepage/index.html \
+  matamoros-local:~/ha-project/homepage/
+
+<span class="comment"># Deploy multiple files</span>
+scp Clients/matamoros-home/homepage/*.html \
+  matamoros-local:~/ha-project/homepage/
+
+<span class="comment"># Changes are live immediately — no container restart needed</span></code></pre>
+  </section>
+
+  <!-- STATUS API -->
+  <section id="status-api">
+    <h2>Status API</h2>
+    <p>Custom Python/Flask app at <code>./status-api/app.py</code>. Built locally via <code>docker compose build</code>.</p>
+
+    <h3>User-to-Feed Mapping</h3>
+    <table>
+      <tr><th>User</th><th>News feeds</th></tr>
+      <tr><td>Alberto</td><td>General, Honduras, Tech, Barça, Real Madrid</td></tr>
+      <tr><td>Mary</td><td>Food, Honduras, General, Local (Atlanta)</td></tr>
+      <tr><td>Angel</td><td>Barça, General, Local</td></tr>
+      <tr><td>Alejandro</td><td>Real Madrid, General, Local</td></tr>
+    </table>
+
+    <h3>Adding a News Source</h3>
+    <p>Edit <code>./status-api/app.py</code> — find the <code>_NEWS</code> dictionary and add a new category or RSS URL. Then rebuild:</p>
+    <pre><code>docker compose up -d --build --no-deps status-api</code></pre>
+  </section>
+
+  <!-- MONITOR -->
+  <section id="monitor">
+    <h2>System Monitor</h2>
+    <p>The monitor (<code>admin.html</code>) polls the status-api every 30 seconds. It's JavaScript-only — no server-side rendering. All data comes from <code>http://192.168.1.200:8081</code> API calls.</p>
+
+    <h3>Mac Mini M4 Detection</h3>
+    <p>The Mac Mini is not a Docker container, so it's detected separately: the monitor pings <code>http://192.168.1.201:11434/api/tags</code> (Ollama API) directly from the browser to check if it's up and get the model list.</p>
+
+    <h3>Adding a New Service to the Monitor</h3>
+    <p>Edit the <code>GROUPS</code> object in <code>admin.html</code>. Each service entry has: <code>id</code> (matches Docker container name), <code>name</code>, <code>sub</code>, <code>url</code>, <code>icon</code>, <code>iconBg</code>, <code>desc</code>, and <code>stats</code> array.</p>
+  </section>
+
+  <!-- ENV -->
+  <section id="env">
+    <h2>Environment Variables</h2>
+    <p>All secrets live in <code>~/ha-project/.env.local</code> (symlinked as <code>.env</code>). <strong>Never commit this file.</strong> Use <code>.env.example</code> as a template.</p>
+
+    <table>
+      <tr><th>Variable</th><th>Used by</th><th>Description</th></tr>
+      <tr><td><code>HA_TIMEZONE</code></td><td>HA, Grocy, Navidrome</td><td><code>America/New_York</code></td></tr>
+      <tr><td><code>HA_TOKEN</code></td><td>status-api</td><td>HA long-lived access token</td></tr>
+      <tr><td><code>HA_CONFIG_PATH</code></td><td>HA containers</td><td><code>./ha-config</code></td></tr>
+      <tr><td><code>WG_SERVERURL</code></td><td>wg-easy</td><td>Public hostname for WireGuard</td></tr>
+      <tr><td><code>WG_PASSWORD_HASH</code></td><td>wg-easy</td><td>bcrypt hash of UI password</td></tr>
+      <tr><td><code>WG_ALLOWED_IPS</code></td><td>wg-easy</td><td>Routed CIDRs for VPN clients</td></tr>
+      <tr><td><code>ADGUARD_WORK_PATH</code></td><td>adguardhome</td><td><code>./adguard/work</code></td></tr>
+      <tr><td><code>ADGUARD_CONF_PATH</code></td><td>adguardhome</td><td><code>./adguard/conf</code></td></tr>
+      <tr><td><code>DUCKDNS_SUBDOMAIN</code></td><td>duckdns</td><td><code>casamatamoros</code></td></tr>
+      <tr><td><code>DUCKDNS_TOKEN</code></td><td>duckdns</td><td>DuckDNS API token</td></tr>
+      <tr><td><code>VW_ADMIN_TOKEN</code></td><td>vaultwarden</td><td>Admin panel access token</td></tr>
+      <tr><td><code>VW_SMTP_PASSWORD</code></td><td>vaultwarden</td><td>Hostinger SMTP password</td></tr>
+      <tr><td><code>NC_DB_ROOT_PASSWORD</code></td><td>nextcloud-db</td><td>MariaDB root password</td></tr>
+      <tr><td><code>NC_DB_PASSWORD</code></td><td>nextcloud-db, nextcloud</td><td>MariaDB nextcloud user password</td></tr>
+      <tr><td><code>NC_ADMIN_PASSWORD</code></td><td>nextcloud</td><td>em_admin password</td></tr>
+      <tr><td><code>PG_PASSWORD</code></td><td>postgres</td><td>PostgreSQL homeassistant user password</td></tr>
+      <tr><td><code>IMMICH_UPLOAD_LOCATION</code></td><td>immich-server</td><td><code>/mnt/data/photos</code></td></tr>
+      <tr><td><code>IMMICH_DB_USERNAME/PASSWORD/NAME</code></td><td>immich-server, immich-postgres</td><td>Immich DB credentials</td></tr>
+      <tr><td><code>HOME_LAT/LON/CITY/STATE</code></td><td>status-api</td><td>Home location for weather</td></tr>
+      <tr><td><code>WEBULL_EMAIL/PASS/TRADING_PIN</code></td><td>status-api</td><td>Webull market data integration</td></tr>
+    </table>
+  </section>
+
+  <!-- DEPLOY -->
+  <section id="deploy">
+    <h2>Deploying Changes</h2>
+
+    <h3>Homepage / Static Files</h3>
+    <pre><code><span class="comment"># Single file</span>
+scp Clients/matamoros-home/homepage/index.html \
+  matamoros-local:~/ha-project/homepage/
+
+<span class="comment"># All HTML files at once</span>
+scp Clients/matamoros-home/homepage/*.html \
+  matamoros-local:~/ha-project/homepage/</code></pre>
+
+    <h3>docker-compose.yml Changes</h3>
+    <pre><code><span class="comment"># After editing compose file</span>
+docker compose up -d --no-deps &lt;changed-service&gt;
+
+<span class="comment"># If environment variables changed</span>
+docker compose up -d --force-recreate &lt;service&gt;</code></pre>
+
+    <h3>Status API Code Changes</h3>
+    <pre><code>scp status-api/app.py matamoros-local:~/ha-project/status-api/
+docker compose up -d --build --no-deps status-api</code></pre>
+
+    <h3>Nginx Config Changes</h3>
+    <pre><code>scp nginx.conf matamoros-local:~/ha-project/nginx-proxy/nginx.conf
+docker exec nginx-proxy nginx -t
+docker exec nginx-proxy nginx -s reload</code></pre>
+
+    <h3>Home Assistant Config Changes</h3>
+    <pre><code><span class="comment"># Never use heredoc — Jinja2 {{ }} breaks shell expansion</span>
+scp myfile.yaml matamoros-local:/tmp/
+ssh matamoros-local "docker cp /tmp/myfile.yaml homeassistant:/config/"
+<span class="comment"># Then reload in HA UI: Developer Tools → YAML → Reload</span></code></pre>
+  </section>
+
+  <!-- MAINTENANCE -->
+  <section id="maintenance">
+    <h2>Maintenance</h2>
+
+    <h3>Monthly Tasks</h3>
+    <ul>
+      <li>Run <code>zpool scrub tank</code> to check disk health</li>
+      <li>Review AdGuard filter list updates (auto-updated, but verify in UI)</li>
+      <li>Check Backrest for any failed backup runs</li>
+      <li>Update Docker images: <code>docker compose pull && docker compose up -d</code></li>
+    </ul>
+
+    <h3>Checking System Health</h3>
+    <pre><code><span class="comment"># All containers running?</span>
+docker ps --format 'table {{.Names}}\t{{.Status}}'
+
+<span class="comment"># ZFS pool health</span>
+zpool status tank
+
+<span class="comment"># Disk space</span>
+df -h | grep -v tmpfs
+
+<span class="comment"># System resources</span>
+htop
+
+<span class="comment"># Recent journal errors</span>
+journalctl -p err -n 50 --no-pager</code></pre>
+
+    <h3>Restarting the Entire Stack</h3>
+    <pre><code>cd ~/ha-project
+docker compose down
+docker compose up -d</code></pre>
+
+    <div class="warn"><strong>Boot order matters.</strong> When the server reboots, Docker auto-starts all containers with <code>restart: unless-stopped</code>. Home Assistant depends on PostgreSQL being ready first — the HA healthcheck handles retries automatically.</div>
+  </section>
+
+  <!-- RECOVERY -->
+  <section id="recovery">
+    <h2>Recovery Procedures</h2>
+
+    <h3>Restore File from Restic Backup</h3>
+    <pre><code><span class="comment"># Open Backrest UI and use the web interface</span>
+<span class="comment"># http://192.168.1.200:9898</span>
+
+<span class="comment"># Or via CLI (load b2 env first)</span>
+source /etc/restic/b2.env
+restic -r $RESTIC_REPOSITORY snapshots
+restic -r $RESTIC_REPOSITORY restore latest \
+  --target /tmp/restore \
+  --include /data/ha-project/ha-config/</code></pre>
+
+    <h3>Restore from ZFS Snapshot</h3>
+    <pre><code><span class="comment"># List available snapshots</span>
+zfs list -t snapshot | grep photos
+
+<span class="comment"># Clone a snapshot to browse (non-destructive)</span>
+zfs clone tank/photos@zfs-auto-snap_daily-2026-05-29-0000 tank/photos-restore
+
+<span class="comment"># Rollback entire dataset (DESTRUCTIVE — destroys newer data)</span>
+zfs rollback tank/photos@zfs-auto-snap_daily-2026-05-29-0000</code></pre>
+
+    <h3>Restore Nextcloud DB</h3>
+    <pre><code><span class="comment"># From the daily dump (in backrest-dumps/)</span>
+docker exec -i nextcloud-db mysql -u nextcloud -p&lt;PASS&gt; nextcloud \
+  &lt; ~/ha-project/backrest-dumps/nextcloud-db.sql</code></pre>
+
+    <h3>If Server Won't Boot</h3>
+    <ul>
+      <li>Boot from Ubuntu live USB</li>
+      <li>Import ZFS pool: <code>zpool import tank</code></li>
+      <li>Restore <code>ha-project/</code> from Restic B2 backup</li>
+      <li>Reinstall Ubuntu, reinstall Docker, run <code>docker compose up -d</code></li>
+    </ul>
+  </section>
+
+</div><!-- /content -->
+</div><!-- /layout -->
+
+<div class="footer">
+  <a href="/">← Family View</a> &nbsp;·&nbsp;
+  <a href="/admin.html">System Monitor</a> &nbsp;·&nbsp;
+  <a href="/docs-user.html">User Guide</a> &nbsp;·&nbsp;
+  <a href="http://192.168.1.200:3100/alb2m2/server-docs" target="_blank">Gitea Docs Repo</a>
+</div>
+
+<script>
+const sections = document.querySelectorAll('section[id]');
+const links = document.querySelectorAll('.sidebar a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.sidebar a[href="#${e.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

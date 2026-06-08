@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Guide — Matamoros Home</title>
+<style>
+:root{
+  --bg:#F0F4FA;--card:#FFFFFF;--surface:#F4F7FB;--border:rgba(27,46,94,0.10);
+  --text:#1A1A2E;--muted:#6B7A99;--green:#2E9C50;--red:#DC2626;
+  --orange:#E8750A;--navy:#1B2E5E;--radius:10px;
+  --shadow:0 2px 10px rgba(27,46,94,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.65;}
+a{color:var(--orange);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* Topbar */
+.topbar{background:var(--card);border-bottom:1px solid var(--border);box-shadow:0 1px 4px rgba(27,46,94,0.06);padding:0 2rem;height:52px;display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:50;}
+.tb-brand{font-weight:700;font-size:0.95rem;color:var(--text);display:flex;align-items:center;gap:0.5rem;}
+.tb-brand::before{content:'◈';color:var(--orange);font-size:1.1rem;}
+.tb-pill{font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:rgba(46,156,80,0.10);color:var(--green);border:1px solid rgba(46,156,80,0.2);}
+.tb-nav{margin-left:auto;display:flex;gap:0.4rem;}
+.tb-nav a{font-size:0.72rem;font-weight:600;padding:5px 12px;border-radius:6px;border:1px solid var(--border);color:var(--muted);transition:color 0.15s,border-color 0.15s;}
+.tb-nav a:hover{color:var(--text);border-color:var(--orange);text-decoration:none;}
+.tb-nav a.dev{background:rgba(27,46,94,0.05);border-color:rgba(27,46,94,0.2);color:var(--navy);}
+.tb-nav a.dev:hover{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:240px 1fr;max-width:1200px;margin:0 auto;gap:0;}
+@media(max-width:800px){.layout{grid-template-columns:1fr;}.sidebar{display:none;}}
+
+/* Sidebar */
+.sidebar{position:sticky;top:52px;height:calc(100vh - 52px);overflow-y:auto;padding:1.5rem 0;border-right:1px solid var(--border);background:var(--card);}
+.sidebar-section{padding:0 1rem 0.5rem;}
+.sidebar-label{font-size:0.62rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:0.5rem 0.75rem 0.25rem;}
+.sidebar a{display:block;font-size:0.82rem;color:var(--muted);padding:0.35rem 0.75rem;border-radius:6px;transition:background 0.1s,color 0.1s;border-left:2px solid transparent;}
+.sidebar a:hover{background:rgba(27,46,94,0.05);color:var(--text);text-decoration:none;}
+.sidebar a.active{background:rgba(232,117,10,0.08);color:var(--orange);border-left-color:var(--orange);font-weight:600;}
+
+/* Content */
+.content{padding:2.5rem 3rem 4rem;max-width:860px;}
+@media(max-width:900px){.content{padding:1.5rem 1.25rem;}}
+
+/* Sections */
+section{margin-bottom:3.5rem;scroll-margin-top:70px;}
+h1{font-size:2rem;font-weight:800;color:var(--navy);margin-bottom:0.5rem;}
+h2{font-size:1.35rem;font-weight:700;color:var(--navy);margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:2px solid rgba(27,46,94,0.07);}
+h3{font-size:1rem;font-weight:700;color:var(--text);margin:1.25rem 0 0.5rem;}
+h4{font-size:0.88rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin:1rem 0 0.4rem;}
+p{margin-bottom:0.85rem;color:var(--text);}
+ul,ol{padding-left:1.4rem;margin-bottom:0.85rem;}
+li{margin-bottom:0.35rem;color:var(--text);}
+code{font-family:'SF Mono','Fira Code',monospace;font-size:0.82rem;background:rgba(27,46,94,0.07);padding:1px 6px;border-radius:4px;color:var(--navy);}
+pre{background:#1A2342;border-radius:var(--radius);padding:1.1rem 1.25rem;overflow-x:auto;margin:0.75rem 0 1rem;}
+pre code{background:none;color:#E2E8F4;padding:0;font-size:0.82rem;}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1rem;box-shadow:var(--shadow);}
+.card-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.85rem;margin-bottom:1.25rem;}
+.svc-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;box-shadow:var(--shadow);border-left:3px solid var(--orange);}
+.svc-card h3{margin:0 0 0.35rem;font-size:0.92rem;}
+.svc-card .url{font-size:0.78rem;font-family:'SF Mono','Fira Code',monospace;color:var(--muted);margin-bottom:0.5rem;display:block;}
+.svc-card p{font-size:0.83rem;margin:0;color:var(--muted);}
+
+/* Steps */
+.steps{counter-reset:step;list-style:none;padding:0;}
+.steps li{counter-increment:step;display:flex;gap:0.85rem;margin-bottom:1rem;align-items:flex-start;}
+.steps li::before{content:counter(step);min-width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-size:0.78rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.steps li p{margin:0;}
+
+/* Tips / notes */
+.tip{background:rgba(232,117,10,0.07);border-left:3px solid var(--orange);border-radius:6px;padding:0.75rem 1rem;margin:0.75rem 0;font-size:0.88rem;}
+.tip strong{color:var(--orange);}
+.note{background:rgba(27,46,94,0.06);border-left:3px solid var(--navy);border-radius:6px;padding:0.75rem 1rem;margin:0.75rem 0;font-size:0.88rem;}
+.warn{background:rgba(220,38,38,0.07);border-left:3px solid var(--red);border-radius:6px;padding:0.75rem 1rem;margin:0.75rem 0;font-size:0.88rem;}
+
+/* Table */
+table{width:100%;border-collapse:collapse;margin:0.75rem 0 1.25rem;font-size:0.88rem;}
+th{text-align:left;font-size:0.68rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--border);padding:0.5rem 0.75rem;}
+td{padding:0.55rem 0.75rem;border-bottom:1px solid rgba(27,46,94,0.06);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+td code{font-size:0.78rem;}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#233978 100%);border-radius:var(--radius);padding:2.5rem;margin-bottom:2.5rem;color:#fff;}
+.hero h1{color:#fff;font-size:1.8rem;margin-bottom:0.4rem;}
+.hero p{color:rgba(255,255,255,0.7);margin:0;}
+
+/* Dev CTA */
+.dev-cta{background:linear-gradient(135deg,var(--navy),#233978);border-radius:var(--radius);padding:1.75rem 2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:2rem;}
+.dev-cta-text h3{color:#fff;font-size:1.1rem;margin-bottom:0.25rem;}
+.dev-cta-text p{color:rgba(255,255,255,0.65);font-size:0.85rem;margin:0;}
+.dev-cta-btn{flex-shrink:0;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);color:#fff;padding:0.65rem 1.25rem;border-radius:8px;font-size:0.85rem;font-weight:600;white-space:nowrap;transition:background 0.15s;}
+.dev-cta-btn:hover{background:rgba(255,255,255,0.22);text-decoration:none;}
+
+.footer{text-align:center;padding:2rem;font-size:0.72rem;color:var(--muted);border-top:1px solid var(--border);margin-top:1rem;}
+.footer a{color:var(--orange);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-brand">Matamoros Home</div>
+  <span class="tb-pill">User Guide</span>
+  <div class="tb-nav">
+    <a href="/admin.html">← Monitor</a>
+    <a href="/docs-dev.html" class="dev">Developer Guide →</a>
+  </div>
+</div>
+
+<div class="layout">
+
+<nav class="sidebar">
+  <div class="sidebar-label">Getting Started</div>
+  <a href="#overview">System Overview</a>
+  <a href="#access">Accessing Services</a>
+  <a href="#homepage">Your Homepage</a>
+
+  <div class="sidebar-label">Services</div>
+  <a href="#smart-home">Smart Home</a>
+  <a href="#files">Files & Cloud</a>
+  <a href="#photos">Family Photos</a>
+  <a href="#music">Music</a>
+  <a href="#media">Movies & TV</a>
+  <a href="#passwords">Passwords</a>
+  <a href="#ai">AI Assistant</a>
+  <a href="#vpn">Remote Access (VPN)</a>
+
+  <div class="sidebar-label">Common Tasks</div>
+  <a href="#task-music">Add Music</a>
+  <a href="#task-photos">Back Up Photos</a>
+  <a href="#task-calendar">Shared Calendar</a>
+  <a href="#task-vpn">Connect from Outside</a>
+  <a href="#task-contacts">Key Contacts</a>
+
+  <div class="sidebar-label">Media Library</div>
+  <a href="#arr-user">Movies, TV & Music</a>
+  <a href="#jellyseerr-user">Requesting Content</a>
+
+  <div class="sidebar-label">Troubleshooting</div>
+  <a href="#trouble">Common Issues</a>
+</nav>
+
+<div class="content">
+
+  <div class="hero">
+    <h1>Matamoros Home System</h1>
+    <p>Your personal smart home server — a complete guide to everything running in your house.</p>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <h2>System Overview</h2>
+    <p>Your home runs a <strong>private server</strong> that hosts every service your family uses — photos, music, movies, passwords, files, and smart home automation. Everything stays in your house, on your hardware, under your control. No monthly subscriptions, no third-party access to your data.</p>
+
+    <div class="card">
+      <h4>What's running</h4>
+      <table>
+        <tr><th>Category</th><th>Service</th><th>What it does</th></tr>
+        <tr><td>Smart Home</td><td>Home Assistant</td><td>Controls lights, thermostats, automations, speakers</td></tr>
+        <tr><td>Files</td><td>Nextcloud</td><td>Google Drive replacement — files, calendar, contacts, notes</td></tr>
+        <tr><td>Photos</td><td>Immich</td><td>Google Photos replacement — auto-backup from iPhone</td></tr>
+        <tr><td>Music</td><td>Navidrome + Music Assistant</td><td>Personal music library + multi-room audio</td></tr>
+        <tr><td>Movies</td><td>Jellyfin</td><td>Personal Netflix — stream movies & TV anywhere at home</td></tr>
+        <tr><td>Passwords</td><td>Vaultwarden</td><td>Bitwarden-compatible password manager, self-hosted</td></tr>
+        <tr><td>AI</td><td>Open WebUI</td><td>ChatGPT-like AI running locally on your Mac Mini M4</td></tr>
+        <tr><td>VPN</td><td>WireGuard</td><td>Secure access to all services from anywhere</td></tr>
+        <tr><td>DNS</td><td>AdGuard Home</td><td>Network-wide ad blocking for every device</td></tr>
+        <tr><td>Media library</td><td>Radarr / Sonarr / Lidarr</td><td>Auto-download and organize movies, TV, and music</td></tr>
+        <tr><td>Subtitles</td><td>Bazarr</td><td>Automatic subtitle downloads for all content</td></tr>
+        <tr><td>Requests</td><td>Jellyseerr</td><td>Family-friendly interface to request movies and shows</td></tr>
+      </table>
+    </div>
+
+    <div class="tip"><strong>Your server IP:</strong> Everything runs on <code>192.168.1.200</code> on your home network. From outside, you use the VPN.</div>
+  </section>
+
+  <!-- ACCESS -->
+  <section id="access">
+    <h2>Accessing Services</h2>
+    <p>All services are available at your server's local IP address. For the ones that need a secure connection (Nextcloud, Vaultwarden, Immich), they're also accessible via your domain name.</p>
+
+    <div class="card-row">
+      <div class="svc-card">
+        <h3>Home Assistant</h3>
+        <span class="url">http://192.168.1.200:8123</span>
+        <p>Smart home control panel</p>
+      </div>
+      <div class="svc-card">
+        <h3>Nextcloud</h3>
+        <span class="url">https://casamatamoros.duckdns.org:8443</span>
+        <p>Files, calendar, contacts, notes</p>
+      </div>
+      <div class="svc-card">
+        <h3>Immich Photos</h3>
+        <span class="url">https://casamatamoros.duckdns.org:4433</span>
+        <p>Family photo library</p>
+      </div>
+      <div class="svc-card">
+        <h3>Vaultwarden</h3>
+        <span class="url">https://casamatamoros.duckdns.org</span>
+        <p>Password manager</p>
+      </div>
+      <div class="svc-card">
+        <h3>Jellyfin</h3>
+        <span class="url">http://192.168.1.200:8096</span>
+        <p>Movies & TV streaming</p>
+      </div>
+      <div class="svc-card">
+        <h3>Navidrome</h3>
+        <span class="url">http://192.168.1.200:4533</span>
+        <p>Music library</p>
+      </div>
+      <div class="svc-card">
+        <h3>Music Assistant</h3>
+        <span class="url">http://192.168.1.200:8095</span>
+        <p>Multi-room audio control</p>
+      </div>
+      <div class="svc-card">
+        <h3>Open WebUI (AI)</h3>
+        <span class="url">http://192.168.1.200:3333</span>
+        <p>Local AI chat assistant</p>
+      </div>
+      <div class="svc-card">
+        <h3>AdGuard Home</h3>
+        <span class="url">http://192.168.1.200:3000</span>
+        <p>DNS ad-blocking control</p>
+      </div>
+      <div class="svc-card">
+        <h3>Grocy</h3>
+        <span class="url">http://192.168.1.200:9283</span>
+        <p>Household inventory & shopping</p>
+      </div>
+    </div>
+
+    <div class="note"><strong>At home vs. away:</strong> The <code>http://192.168.1.200</code> addresses only work when you're connected to your home WiFi. The <code>casamatamoros.duckdns.org</code> addresses work anywhere. To access everything remotely, connect via <a href="#vpn">WireGuard VPN</a> first.</div>
+  </section>
+
+  <!-- HOMEPAGE -->
+  <section id="homepage">
+    <h2>Your Homepage</h2>
+    <p>Open a browser and go to <a href="http://192.168.1.200"><code>http://192.168.1.200</code></a> while on your home WiFi. This is your family's portal — everyone in the house has their own personalized view.</p>
+
+    <h3>Choosing Your Profile</h3>
+    <p>The first time you open the homepage, it asks <em>"Who's home?"</em> — pick your name. Each person gets:</p>
+    <ul>
+      <li><strong>Their own news feed</strong> — Alberto sees tech + Barça + Real Madrid, Mary sees food + Honduras, Angel sees Barça, Alejandro sees Real Madrid</li>
+      <li><strong>Their own color theme</strong> — Alberto: navy/orange, Mary: rose, Angel: red, Alejandro: green</li>
+      <li><strong>Admin access for Alberto</strong> — the System Monitor link only appears for Alberto</li>
+    </ul>
+
+    <h3>What's on the Homepage</h3>
+    <table>
+      <tr><th>Section</th><th>What it shows</th></tr>
+      <tr><td>Today's Events</td><td>Events from the shared family calendar (Nextcloud)</td></tr>
+      <tr><td>Weather</td><td>Current conditions, rain probability, 7-day forecast, NWS alerts</td></tr>
+      <tr><td>Headlines</td><td>News from Reuters, BBC, AJC, and sports based on your profile</td></tr>
+      <tr><td>Key Contacts</td><td>Family contacts from Nextcloud (doctor, neighbors, etc.)</td></tr>
+      <tr><td>Home Services</td><td>Direct links to Cobb EMC, Xfinity, GNG, Cobb County Water, Capital Waste</td></tr>
+      <tr><td>Digital Hub</td><td>Shortcuts to Shared Drive, Calendar, Photos, Notes, Passwords, Help</td></tr>
+    </table>
+  </section>
+
+  <!-- SMART HOME -->
+  <section id="smart-home">
+    <h2>Smart Home</h2>
+    <p><strong>Home Assistant</strong> is the brain of your smart home. It connects everything — lights, thermostat, speakers, sensors — and lets you automate them.</p>
+
+    <h3>What's Connected</h3>
+    <table>
+      <tr><th>Device</th><th>Brand</th><th>What you can do</th></tr>
+      <tr><td>Kitchen, Dining Room, Living Room lights</td><td>Lutron Caséta</td><td>Dim, schedule, automate</td></tr>
+      <tr><td>All speakers</td><td>Sonos, SHIELD, LG, Roku, Fire TV</td><td>Play music via Music Assistant</td></tr>
+      <tr><td>Echo Show 8</td><td>Amazon</td><td>Voice control, video calls</td></tr>
+    </table>
+
+    <h3>Accessing Home Assistant</h3>
+    <p>Go to <a href="http://192.168.1.200:8123"><code>http://192.168.1.200:8123</code></a>. The dashboard shows all your devices and their current state. You can also install the <strong>Home Assistant</strong> app on your iPhone — it connects automatically on your home network.</p>
+
+    <div class="tip"><strong>Voice control:</strong> You can ask Alexa to control lights and play music through the Echo Show 8.</div>
+  </section>
+
+  <!-- FILES -->
+  <section id="files">
+    <h2>Files & Cloud (Nextcloud)</h2>
+    <p>Nextcloud is your private Google Drive. All family files are stored on your server — not in anyone's cloud. Access it at <a href="https://casamatamoros.duckdns.org:8443"><code>https://casamatamoros.duckdns.org:8443</code></a>.</p>
+
+    <h3>What's Available</h3>
+    <ul>
+      <li><strong>Files</strong> — shared <em>Family</em> folder everyone can access</li>
+      <li><strong>Calendar</strong> — shared family calendar (syncs to iPhone)</li>
+      <li><strong>Contacts</strong> — shared address book (syncs to iPhone)</li>
+      <li><strong>Notes</strong> — personal and shared notes</li>
+      <li><strong>Tasks</strong> — to-do lists</li>
+    </ul>
+
+    <h3>Setting Up iPhone Sync</h3>
+    <ol class="steps">
+      <li><p>Open <strong>Settings</strong> → <strong>Calendar</strong> → <strong>Accounts</strong> → <strong>Add Account</strong> → <strong>Other</strong> → <strong>Add CalDAV Account</strong></p></li>
+      <li><p>Server: <code>https://casamatamoros.duckdns.org:8443</code><br>Username: your Nextcloud username<br>Password: your <em>app password</em> (not your login password)</p></li>
+      <li><p>To get an app password: log into Nextcloud → top-right avatar → <strong>Settings</strong> → <strong>Security</strong> → <strong>App passwords</strong> → create one named "iPhone"</p></li>
+    </ol>
+
+    <div class="note"><strong>Why app passwords?</strong> They're separate from your main password — safer for devices. If your phone is lost, you can revoke just that app password without changing your main login.</div>
+
+    <h3>iOS App</h3>
+    <p>Install <strong>Nextcloud</strong> from the App Store. Server URL: <code>https://casamatamoros.duckdns.org:8443</code>. The app lets you automatically upload photos from your iPhone to a <em>Camera Uploads</em> folder on your server.</p>
+  </section>
+
+  <!-- PHOTOS -->
+  <section id="photos">
+    <h2>Family Photos (Immich)</h2>
+    <p>Immich is your private Google Photos. It has face recognition, automatic albums, and backs up photos from everyone's iPhone automatically.</p>
+
+    <h3>Setting Up iPhone Auto-Backup</h3>
+    <ol class="steps">
+      <li><p>Install <strong>Immich</strong> from the App Store</p></li>
+      <li><p>Tap the menu → <strong>Settings</strong> → <strong>Server URL</strong>: <code>https://casamatamoros.duckdns.org:4433</code></p></li>
+      <li><p>Log in with your Immich username and password</p></li>
+      <li><p>Go to <strong>Settings</strong> → <strong>Backup</strong> → turn on <strong>Auto Backup</strong></p></li>
+    </ol>
+
+    <div class="tip"><strong>From anywhere:</strong> Immich works outside your home too — the app connects via <code>casamatamoros.duckdns.org:4433</code> which is available on the internet. No VPN needed for photos.</div>
+
+    <h3>Family Members</h3>
+    <p>Accounts have been created for: Alberto, Mary, Angel (gochi), and Alejandro (gochito). Each person's photos are private by default. You can share albums with family members from within the app.</p>
+
+    <h3>Partner Sharing</h3>
+    <p>To share your library with a partner: Profile → Settings → Sharing → Add partner. They'll see your photos in their timeline.</p>
+  </section>
+
+  <!-- MUSIC -->
+  <section id="music">
+    <h2>Music</h2>
+    <p>Your home has two music services working together:</p>
+    <ul>
+      <li><strong>Navidrome</strong> — your personal music library (like your own iTunes server)</li>
+      <li><strong>Music Assistant</strong> — controls all speakers in the house, plays from Navidrome + YouTube Music + TuneIn radio</li>
+    </ul>
+
+    <h3>Music Sources Available</h3>
+    <table>
+      <tr><th>Source</th><th>What</th><th>Notes</th></tr>
+      <tr><td>Your library</td><td>Music stored on server</td><td>3.3 GB of personal music</td></tr>
+      <tr><td>YouTube Music</td><td>Streaming</td><td>Linked to your account</td></tr>
+      <tr><td>TuneIn Radio</td><td>Live radio</td><td>30,000+ stations worldwide</td></tr>
+      <tr><td>Radio Browser</td><td>Free radio</td><td>Community-curated stations</td></tr>
+    </table>
+
+    <h3>Speakers in the House</h3>
+    <table>
+      <tr><th>Speaker</th><th>Location</th><th>Type</th></tr>
+      <tr><td>Sonos Move</td><td>Portable</td><td>Sonos</td></tr>
+      <tr><td>Sonos SL (×2)</td><td>Pair</td><td>Sonos</td></tr>
+      <tr><td>NVIDIA SHIELD</td><td>Living room</td><td>Android TV</td></tr>
+      <tr><td>NVIDIA SHIELD</td><td>Bedroom</td><td>Android TV</td></tr>
+      <tr><td>LG UR8000</td><td>TV</td><td>webOS</td></tr>
+      <tr><td>LG OLED</td><td>TV</td><td>webOS</td></tr>
+      <tr><td>TCL Roku</td><td>TV</td><td>Roku</td></tr>
+      <tr><td>Fire TV ×2</td><td>TVs</td><td>Fire TV</td></tr>
+    </table>
+
+    <h3>Controlling Music</h3>
+    <p>Use <strong>Music Assistant</strong> at <a href="http://192.168.1.200:8095"><code>http://192.168.1.200:8095</code></a> to play music on any speaker or group of speakers. You can also control it through Home Assistant.</p>
+
+    <div class="tip"><strong>Remote listening:</strong> When away from home, connect via WireGuard VPN and then access Music Assistant at the same address.</div>
+  </section>
+
+  <!-- MEDIA -->
+  <section id="media">
+    <h2>Movies & TV (Jellyfin)</h2>
+    <p>Jellyfin is your personal Netflix. All movies stored on your server are available to stream on any device at home — no internet needed.</p>
+
+    <h3>Accessing Jellyfin</h3>
+    <p>Open <a href="http://192.168.1.200:8096"><code>http://192.168.1.200:8096</code></a> in any browser, or install the <strong>Jellyfin</strong> app on your TV, phone, or tablet.</p>
+
+    <h3>IPTV Channels</h3>
+    <p>Jellyfin also streams live TV channels. Honduras and Colombia channels are set up. To find channels from other countries, they follow the pattern: <code>https://iptv-org.github.io/iptv/countries/<em>XX</em>.m3u</code> where <em>XX</em> is the 2-letter country code.</p>
+
+    <h3>GPU Acceleration</h3>
+    <p>Jellyfin uses your server's AMD graphics card to transcode video — this means it can convert any video format on-the-fly without slowing down the rest of the system.</p>
+  </section>
+
+  <!-- PASSWORDS -->
+  <section id="passwords">
+    <h2>Passwords (Vaultwarden)</h2>
+    <p>Vaultwarden is a Bitwarden-compatible password manager running on your server. Your passwords never leave your house.</p>
+
+    <h3>Setting Up on iPhone</h3>
+    <ol class="steps">
+      <li><p>Install <strong>Bitwarden</strong> from the App Store (use the official Bitwarden app, not Vaultwarden)</p></li>
+      <li><p>On the login screen, tap <strong>Self-hosted</strong></p></li>
+      <li><p>Server URL: <code>https://casamatamoros.duckdns.org</code></p></li>
+      <li><p>Log in with your Vaultwarden username and password</p></li>
+    </ol>
+
+    <h3>Browser Extension</h3>
+    <p>Install the <strong>Bitwarden</strong> browser extension (Chrome, Safari, Firefox). Set it to self-hosted with URL <code>https://casamatamoros.duckdns.org</code>. It will auto-fill passwords on websites.</p>
+
+    <div class="tip"><strong>Available from anywhere:</strong> Vaultwarden is accessible outside your home network — you don't need the VPN to access your passwords.</div>
+  </section>
+
+  <!-- AI -->
+  <section id="ai">
+    <h2>AI Assistant (Open WebUI)</h2>
+    <p>Open WebUI gives you a ChatGPT-like experience running entirely on your Mac Mini M4. Your conversations are completely private — nothing is sent to the internet.</p>
+
+    <h3>Accessing It</h3>
+    <p>Go to <a href="http://192.168.1.200:3333"><code>http://192.168.1.200:3333</code></a>. You'll see a familiar chat interface where you can ask questions, write text, analyze documents, and more.</p>
+
+    <h3>Available Models</h3>
+    <table>
+      <tr><th>Model</th><th>Best for</th><th>Speed</th></tr>
+      <tr><td>llama3.2:3b</td><td>Quick questions, simple tasks</td><td>Very fast</td></tr>
+      <tr><td>qwen3:8b</td><td>General purpose, good balance</td><td>Fast</td></tr>
+      <tr><td>qwen2.5:14b</td><td>Complex reasoning, detailed answers</td><td>Slower</td></tr>
+    </table>
+
+    <div class="note"><strong>Local means private:</strong> Everything you type stays on your Mac Mini. No data leaves your network. The AI runs completely offline.</div>
+  </section>
+
+  <!-- VPN -->
+  <section id="vpn">
+    <h2>Remote Access (WireGuard VPN)</h2>
+    <p>WireGuard lets you securely access all your home services from anywhere in the world — as if you were sitting at home.</p>
+
+    <h3>How It Works</h3>
+    <p>Your iPhone has a WireGuard tunnel configured to automatically activate when you leave home WiFi. When active, your phone connects through your server and all home services become accessible.</p>
+
+    <h3>Connecting</h3>
+    <ol class="steps">
+      <li><p>Install <strong>WireGuard</strong> from the App Store</p></li>
+      <li><p>Open the app and activate the <strong>casamatamoros</strong> tunnel</p></li>
+      <li><p>Now you can access all <code>192.168.1.200</code> addresses from anywhere</p></li>
+    </ol>
+
+    <h3>On-Demand Activation (Recommended)</h3>
+    <p>You can set WireGuard to activate automatically. In the WireGuard app, edit the tunnel → On-Demand → activate for <strong>All networks except</strong> your home WiFi SSID <code>casamatamoros</code>. This way the VPN is always on when you're away but turns off at home.</p>
+
+    <div class="warn"><strong>Important:</strong> The VPN connects to your home's IP address. If your internet goes down or the server is off, the VPN won't connect. This is normal.</div>
+  </section>
+
+  <!-- TASKS -->
+  <section id="task-music">
+    <h2>Task: Adding Music to Your Library</h2>
+    <ol class="steps">
+      <li><p>Connect to your home WiFi (or activate WireGuard)</p></li>
+      <li><p>Open <strong>Cyberduck</strong> (or any SFTP client). Connect via SFTP to <code>192.168.1.200</code>, port <code>22</code>, username <code>amatamoros</code></p></li>
+      <li><p>Navigate to <code>/mnt/data/music/</code> and upload your music files. Organize in Artist/Album folders for best results</p></li>
+      <li><p>Open Navidrome at <a href="http://192.168.1.200:4533"><code>http://192.168.1.200:4533</code></a> → menu ☰ → <strong>Scan Library</strong></p></li>
+      <li><p>New music appears in Music Assistant automatically after the scan</p></li>
+    </ol>
+    <div class="tip"><strong>Best practice:</strong> Edit music metadata (artist, album, year, cover art) before uploading using MusicBrainz Picard (free, Mac/Windows).</div>
+  </section>
+
+  <section id="task-photos">
+    <h2>Task: Backing Up iPhone Photos</h2>
+    <ol class="steps">
+      <li><p>Install the <strong>Immich</strong> app from the App Store</p></li>
+      <li><p>Set server to <code>https://casamatamoros.duckdns.org:4433</code> and log in</p></li>
+      <li><p>Go to <strong>Settings</strong> → <strong>Backup</strong> → enable <strong>Auto Backup</strong></p></li>
+      <li><p>Immich will now backup new photos in the background whenever your phone is charging</p></li>
+    </ol>
+  </section>
+
+  <section id="task-calendar">
+    <h2>Task: Using the Shared Calendar</h2>
+    <ol class="steps">
+      <li><p>Log into Nextcloud at <a href="https://casamatamoros.duckdns.org:8443"><code>https://casamatamoros.duckdns.org:8443</code></a></p></li>
+      <li><p>Open the <strong>Calendar</strong> app — you'll see the <em>Family Calendar</em></p></li>
+      <li><p>To sync with iPhone: Settings → Calendar → Accounts → Add Account → Other → Add CalDAV → server <code>https://casamatamoros.duckdns.org:8443</code></p></li>
+      <li><p>Events you add on iPhone automatically appear on the homepage's <strong>Today's Events</strong> section</p></li>
+    </ol>
+  </section>
+
+  <section id="task-vpn">
+    <h2>Task: Accessing Services from Outside Home</h2>
+    <ol class="steps">
+      <li><p>Make sure WireGuard is installed on your phone and the <code>casamatamoros</code> tunnel is configured</p></li>
+      <li><p>Activate the WireGuard tunnel from the app</p></li>
+      <li><p>Open your browser and navigate to any <code>192.168.1.200</code> address — it works as if you're home</p></li>
+      <li><p>Services like Vaultwarden (<code>casamatamoros.duckdns.org</code>), Nextcloud (<code>:8443</code>), and Immich (<code>:4433</code>) also work without VPN</p></li>
+    </ol>
+  </section>
+
+  <section id="task-contacts">
+    <h2>Task: Adding a Key Contact to the Homepage</h2>
+    <p>The <strong>Key Contacts</strong> section on the homepage comes from the <em>family-contacts</em> address book in Nextcloud.</p>
+    <ol class="steps">
+      <li><p>Log into Nextcloud → open <strong>Contacts</strong></p></li>
+      <li><p>Select the <strong>family-contacts</strong> address book (not your personal one)</p></li>
+      <li><p>Add the contact with their name, role (e.g., "Family Doctor"), and phone number</p></li>
+      <li><p>Refresh the homepage — the contact appears within a few minutes</p></li>
+    </ol>
+  </section>
+
+  <!-- ARR STACK — USER -->
+  <section id="arr-user">
+    <h2>Movies, TV & Music Library</h2>
+    <p>Your server automatically downloads and organizes movies, TV series, and music. Once a title is added, it appears in Jellyfin or Navidrome without any manual work.</p>
+
+    <h3>How It Works</h3>
+    <p>You add what you want → the system finds it → downloads it → it appears in Jellyfin or Navidrome automatically.</p>
+
+    <div class="card">
+      <h4>The tools behind it</h4>
+      <table>
+        <tr><th>Tool</th><th>Does what</th><th>URL</th></tr>
+        <tr><td>Radarr</td><td>Manages your movie collection</td><td><code>:7878</code></td></tr>
+        <tr><td>Sonarr</td><td>Manages TV series — downloads new episodes automatically</td><td><code>:8989</code></td></tr>
+        <tr><td>Lidarr</td><td>Manages your music library — downloads albums and new releases</td><td><code>:8686</code></td></tr>
+        <tr><td>Prowlarr</td><td>Finds content (the search engine)</td><td><code>:9696</code></td></tr>
+        <tr><td>qBittorrent</td><td>Does the actual downloading</td><td><code>:8080</code></td></tr>
+        <tr><td>Bazarr</td><td>Downloads subtitles automatically</td><td><code>:6767</code></td></tr>
+        <tr><td>Jellyseerr</td><td>Family-friendly request interface</td><td><code>:5055</code></td></tr>
+      </table>
+    </div>
+
+    <h3>Adding a Movie (Radarr)</h3>
+    <ol class="steps">
+      <li><p>Go to <a href="http://192.168.1.200:7878"><code>http://192.168.1.200:7878</code></a></p></li>
+      <li><p>Click <strong>+ Add Movie</strong> → search by title</p></li>
+      <li><p>Select the movie, choose quality profile → <strong>Add Movie</strong></p></li>
+      <li><p>Radarr searches automatically. When found, qBittorrent downloads it and it appears in Jellyfin within minutes.</p></li>
+    </ol>
+
+    <h3>Adding a TV Series (Sonarr)</h3>
+    <ol class="steps">
+      <li><p>Go to <a href="http://192.168.1.200:8989"><code>http://192.168.1.200:8989</code></a></p></li>
+      <li><p><strong>+ Add Series</strong> → search → select → choose which seasons → <strong>Add</strong></p></li>
+      <li><p>Sonarr downloads existing episodes and automatically grabs new ones as they air.</p></li>
+    </ol>
+
+    <h3>Adding Music (Lidarr)</h3>
+    <ol class="steps">
+      <li><p>Go to <a href="http://192.168.1.200:8686"><code>http://192.168.1.200:8686</code></a></p></li>
+      <li><p><strong>+ Add Artist</strong> → search → select → <strong>Add Artist</strong></p></li>
+      <li><p>Lidarr downloads their full discography and monitors for new releases. Music appears in Navidrome and Music Assistant automatically.</p></li>
+    </ol>
+
+    <div class="tip"><strong>New releases:</strong> Once an artist is added to Lidarr, new albums appear in your library automatically when released — no action needed.</div>
+  </section>
+
+  <!-- JELLYSEERR — USER -->
+  <section id="jellyseerr-user">
+    <h2>Requesting Content (Jellyseerr)</h2>
+    <p>Jellyseerr is a simpler interface for the whole family to request movies and TV shows — no need to learn Radarr or Sonarr.</p>
+
+    <h3>How to Request</h3>
+    <ol class="steps">
+      <li><p>Open <a href="http://192.168.1.200:5055"><code>http://192.168.1.200:5055</code></a> and log in with your Jellyfin account</p></li>
+      <li><p>Search for any movie or TV show</p></li>
+      <li><p>Click <strong>Request</strong> — the system handles the rest</p></li>
+      <li><p>You'll be notified when it's ready in Jellyfin</p></li>
+    </ol>
+
+    <div class="note"><strong>Already have it?</strong> Jellyseerr checks Jellyfin first — if the content is already there, it shows as "Available" without needing a request.</div>
+  </section>
+
+  <!-- TROUBLESHOOTING -->
+  <section id="trouble">
+    <h2>Troubleshooting</h2>
+
+    <h3>I can't reach 192.168.1.200</h3>
+    <p>Make sure you're connected to your home WiFi (<code>casamatamoros</code>). If you're on a different network, activate WireGuard first.</p>
+
+    <h3>The homepage isn't loading</h3>
+    <p>The server might have restarted. Wait 2 minutes and try again. If it still doesn't load, the server needs attention — contact Alberto.</p>
+
+    <h3>Nextcloud / Immich shows a certificate warning</h3>
+    <p>This shouldn't happen — both have valid SSL certificates. If you see a warning, double-check you're using <code>https://casamatamoros.duckdns.org</code> (not the IP address). If the warning says the cert expired, contact Alberto to renew it.</p>
+
+    <h3>Music Assistant can't find a speaker</h3>
+    <p>Make sure the speaker is powered on and on the same WiFi network. In Music Assistant, go to Settings → Players → Reload providers.</p>
+
+    <h3>WireGuard won't connect</h3>
+    <ul>
+      <li>Check that your home internet is working (the VPN needs a working internet connection on both ends)</li>
+      <li>Make sure the server is on</li>
+      <li>Try toggling the WireGuard tunnel off and back on</li>
+    </ul>
+
+    <h3>Immich backup isn't running</h3>
+    <p>Open Immich app → Backup settings. Make sure "Auto Backup" is on. The app only backs up when your phone is charging. Plug in and wait.</p>
+  </section>
+
+  <!-- DEV CTA -->
+  <div class="dev-cta">
+    <div class="dev-cta-text">
+      <h3>Developer & Admin Guide</h3>
+      <p>Full infrastructure details — Docker, networking, ZFS, backups, deployment, and how everything is wired together.</p>
+    </div>
+    <a href="/docs-dev.html" class="dev-cta-btn">Open Developer Guide →</a>
+  </div>
+
+</div><!-- /content -->
+</div><!-- /layout -->
+
+<div class="footer">
+  <a href="/">← Family View</a> &nbsp;·&nbsp;
+  <a href="/admin.html">System Monitor</a> &nbsp;·&nbsp;
+  <a href="/docs-dev.html">Developer Guide</a>
+</div>
+
+<script>
+// Highlight active sidebar link on scroll
+const sections = document.querySelectorAll('section[id]');
+const links = document.querySelectorAll('.sidebar a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.sidebar a[href="#${e.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

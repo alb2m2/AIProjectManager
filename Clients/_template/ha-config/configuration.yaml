@@ -1,0 +1,33 @@
+# Loads default set of integrations. Do not remove.
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 172.18.0.0/16
+
+recorder:
+  purge_keep_days: 30
+
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+# Grocy Integration — REST sensors
+# Replace [GROCY_API_KEY] with key from Grocy admin panel
+rest:
+  - resource: "http://172.18.0.1:9283/api/chores"
+    headers:
+      GROCY-API-KEY: "[GROCY_API_KEY]"
+    scan_interval: 3600
+    sensor:
+      - name: "Grocy Chores Total"
+        value_template: "{{ value_json | length }}"
+        unit_of_measurement: chores
+      - name: "Grocy Chores Overdue"
+        value_template: "{{ value_json | selectattr(next_estimated_execution_time, ne, None) | list | length }}"
+        unit_of_measurement: overdue

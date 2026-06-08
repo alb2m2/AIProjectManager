@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.tablet",
+  "data": {
+    "config": {
+      "title": "Tablet",
+      "views": [
+        {
+          "type": "sections",
+          "title": "Home",
+          "path": "home",
+          "max_columns": 3,
+          "badges": [],
+          "sections": [
+            {
+              "type": "grid",
+              "title": "💡 Luces",
+              "cards": [
+                {
+                  "type": "tile",
+                  "entity": "light.[LIGHT_ROOM_1]",
+                  "name": "[ROOM_1_NAME]",
+                  "icon": "mdi:ceiling-light",
+                  "tap_action": {"action": "toggle"},
+                  "features": [{"type": "light-brightness"}]
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.[LIGHT_ROOM_2]",
+                  "name": "[ROOM_2_NAME]",
+                  "icon": "mdi:ceiling-light",
+                  "tap_action": {"action": "toggle"},
+                  "features": [{"type": "light-brightness"}]
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.[LIGHT_ROOM_3]",
+                  "name": "[ROOM_3_NAME]",
+                  "icon": "mdi:ceiling-light",
+                  "tap_action": {"action": "toggle"},
+                  "features": [{"type": "light-brightness"}]
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "title": "📅 Hoy",
+              "cards": [
+                {
+                  "type": "calendar",
+                  "entities": [
+                    "calendar.family",
+                    "calendar.personal"
+                  ],
+                  "initial_view": "listDay"
+                },
+                {
+                  "type": "weather-forecast",
+                  "entity": "weather.forecast_[LASTNAME]",
+                  "forecast_type": "daily"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "title": "🚗 Autos",
+              "cards": [
+                {
+                  "type": "tile",
+                  "entity": "[CAR_1_BATTERY_ENTITY]",
+                  "name": "[CAR_1_NAME]",
+                  "icon": "mdi:car"
+                },
+                {
+                  "type": "tile",
+                  "entity": "[CAR_1_RANGE_ENTITY]",
+                  "name": "Rango",
+                  "icon": "mdi:map-marker-distance"
+                },
+                {
+                  "type": "tile",
+                  "entity": "[CAR_1_CHARGING_ENTITY]",
+                  "name": "Carga",
+                  "icon": "mdi:lightning-bolt"
+                },
+                {
+                  "type": "tile",
+                  "entity": "[CAR_2_BATTERY_ENTITY]",
+                  "name": "[CAR_2_NAME]",
+                  "icon": "mdi:car"
+                },
+                {
+                  "type": "tile",
+                  "entity": "[CAR_2_RANGE_ENTITY]",
+                  "name": "Rango",
+                  "icon": "mdi:map-marker-distance"
+                },
+                {
+                  "type": "tile",
+                  "entity": "[CAR_2_CHARGING_ENTITY]",
+                  "name": "Carga",
+                  "icon": "mdi:lightning-bolt"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -62,6 +62,14 @@ Skills disponibles como slash commands (`/nombre`). Cada skill tiene su propio a
 
 ---
 
+## Comunicaciones
+
+| Skill | Comando | Cuándo usarlo |
+|-------|---------|---------------|
+| [send-email](send-email.md) | `/send-email` | Enviar email desde alberto.matamoros@cobblights.pro via Hostinger SMTP — confirma antes de enviar |
+
+---
+
 ## AI / API
 
 | Skill | Comando | Cuándo usarlo |

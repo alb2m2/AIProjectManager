@@ -1,0 +1,200 @@
+networks:
+  arr-net:
+    driver: bridge
+
+services:
+
+  # ── VPN KILLSWITCH ─────────────────────────────────────────────────────────
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    container_name: ${CLIENT_ID}-gluetun
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - VPN_SERVICE_PROVIDER=airvpn
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY=${GLUETUN_WG_PRIVATE_KEY}
+      - WIREGUARD_PRESHARED_KEY=${GLUETUN_WG_PRESHARED_KEY}
+      - WIREGUARD_ADDRESSES=${GLUETUN_WG_ADDRESSES}
+      - SERVER_COUNTRIES=${GLUETUN_SERVER_COUNTRIES}
+      - FIREWALL_VPN_INPUT_PORTS=${GLUETUN_PORT_FORWARDED}
+      - TZ=${TIMEZONE}
+    ports:
+      - ${PORT_QBITTORRENT}:8080
+    networks:
+      - arr-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "https://ifconfig.me"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # ── TORRENT CLIENT (runs inside gluetun network namespace) ─────────────────
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: ${CLIENT_ID}-qbittorrent
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TIMEZONE}
+      - WEBUI_PORT=8080
+    volumes:
+      - ${CONFIG_BASE}/qbittorrent:/config
+      - ${DOWNLOADS_PATH}:/downloads
+    restart: unless-stopped
+
+  # ── CLOUDFLARE BYPASS (for indexers that need it) ──────────────────────────
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: ${CLIENT_ID}-flaresolverr
+    networks:
+      - arr-net
+    environment:
+      - LOG_LEVEL=info
+      - TZ=${TIMEZONE}
+    restart: unless-stopped
+
+  # ── INDEXER MANAGER ────────────────────────────────────────────────────────
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: ${CLIENT_ID}-prowlarr
+    networks:
+      - arr-net
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TIMEZONE}
+    ports:
+      - ${PORT_PROWLARR}:9696
+    volumes:
+      - ${CONFIG_BASE}/prowlarr:/config
+    restart: unless-stopped
+
+  # ── MOVIES ─────────────────────────────────────────────────────────────────
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: ${CLIENT_ID}-radarr
+    networks:
+      - arr-net
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TIMEZONE}
+    ports:
+      - ${PORT_RADARR}:7878
+    volumes:
+      - ${CONFIG_BASE}/radarr:/config
+      - ${MEDIA_PATH}/movies:/movies
+      - ${DOWNLOADS_PATH}:/downloads
+    restart: unless-stopped
+
+  # ── TV SHOWS ───────────────────────────────────────────────────────────────
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: ${CLIENT_ID}-sonarr
+    networks:
+      - arr-net
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TIMEZONE}
+    ports:
+      - ${PORT_SONARR}:8989
+    volumes:
+      - ${CONFIG_BASE}/sonarr:/config
+      - ${MEDIA_PATH}/shows:/tv
+      - ${DOWNLOADS_PATH}:/downloads
+    restart: unless-stopped
+
+  # ── MUSIC ──────────────────────────────────────────────────────────────────
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:latest
+    container_name: ${CLIENT_ID}-lidarr
+    networks:
+      - arr-net
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TIMEZONE}
+    ports:
+      - ${PORT_LIDARR}:8686
+    volumes:
+      - ${CONFIG_BASE}/lidarr:/config
+      - ${MEDIA_PATH}/music:/music
+      - ${DOWNLOADS_PATH}:/downloads
+    restart: unless-stopped
+
+  # ── SUBTITLES ──────────────────────────────────────────────────────────────
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: ${CLIENT_ID}-bazarr
+    networks:
+      - arr-net
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TIMEZONE}
+    ports:
+      - ${PORT_BAZARR}:6767
+    volumes:
+      - ${CONFIG_BASE}/bazarr:/config
+      - ${MEDIA_PATH}/movies:/movies
+      - ${MEDIA_PATH}/shows:/tv
+    restart: unless-stopped
+
+  # ── REQUEST MANAGEMENT ─────────────────────────────────────────────────────
+  jellyseerr:
+    image: fallenbagel/jellyseerr:latest
+    container_name: ${CLIENT_ID}-jellyseerr
+    networks:
+      - arr-net
+    environment:
+      - TZ=${TIMEZONE}
+    ports:
+      - ${PORT_JELLYSEERR}:5055
+    volumes:
+      - ${CONFIG_BASE}/jellyseerr:/app/config
+    restart: unless-stopped
+
+  # ── OPTIONAL: JELLYFIN ─────────────────────────────────────────────────────
+  # Uncomment ONLY if this server does not already have Jellyfin in another stack.
+  # If Jellyfin is in the HCC stack, leave this commented and set JELLYFIN_URL in .env.
+  #
+  # jellyfin:
+  #   image: lscr.io/linuxserver/jellyfin:latest
+  #   container_name: ${CLIENT_ID}-jellyfin
+  #   networks:
+  #     - arr-net
+  #   environment:
+  #     - PUID=${PUID}
+  #     - PGID=${PGID}
+  #     - TZ=${TIMEZONE}
+  #     - JELLYFIN_PublishedServerUrl=http://${SERVER_IP}:${PORT_JELLYFIN}
+  #   ports:
+  #     - ${PORT_JELLYFIN}:8096
+  #   volumes:
+  #     - ${CONFIG_BASE}/jellyfin:/config
+  #     - ${MEDIA_PATH}/movies:/data/movies
+  #     - ${MEDIA_PATH}/shows:/data/shows
+  #     - ${MEDIA_PATH}/music:/data/music
+  #   # GPU transcoding — pick ONE block and uncomment:
+  #
+  #   # VAAPI (AMD or Intel GPU):
+  #   # devices:
+  #   #   - ${GPU_DEVICE}:/dev/dri/renderD128
+  #
+  #   # NVENC (NVIDIA GPU — also requires `runtime: nvidia` and nvidia-container-toolkit):
+  #   # runtime: nvidia
+  #   # environment: (append)
+  #   #   - NVIDIA_VISIBLE_DEVICES=all
+  #   #   - NVIDIA_DRIVER_CAPABILITIES=all
+  #
+  #   restart: unless-stopped

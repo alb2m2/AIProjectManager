@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matamoros Home — System Portal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange:      #E8750A;
+      --orange-dark: #C5630A;
+      --navy:        #1B2E5E;
+      --navy-light:  #233978;
+      --bg:          #F0F4FA;
+      --card-bg:     #FFFFFF;
+      --text:        #1A1A2E;
+      --muted:       #6B7A99;
+      --radius:      14px;
+      --shadow:      0 4px 24px rgba(27,46,94,0.10);
+      --green:       #2E9C50;
+      --red:         #E53E3E;
+    }
+
+    /* Mary — malva/rose sobrio */
+    :root[data-user="Mary"] {
+      --orange:      #B07BA0;
+      --orange-dark: #8E5F82;
+      --navy:        #4A2D4A;
+      --navy-light:  #5E3A5E;
+      --bg:          #FAF5F8;
+      --shadow:      0 4px 24px rgba(74,45,74,0.10);
+    }
+    /* Angel — rojo/juvenil */
+    :root[data-user="Angel"] {
+      --orange:      #EF4444;
+      --orange-dark: #DC2626;
+      --navy:        #7F1D1D;
+      --navy-light:  #991B1B;
+      --bg:          #FEF2F2;
+      --shadow:      0 4px 24px rgba(127,29,29,0.10);
+    }
+    /* Alejandro — verde olivo */
+    :root[data-user="Alejandro"] {
+      --orange:      #65A30D;
+      --orange-dark: #4D7C0F;
+      --navy:        #1A2E05;
+      --navy-light:  #365314;
+      --bg:          #F7FEE7;
+      --shadow:      0 4px 24px rgba(26,46,5,0.10);
+    }
+
+    body.dark {
+      --bg:      #0D1520;
+      --card-bg: #152238;
+      --text:    #E8EEFF;
+      --muted:   #7A8FAF;
+      --shadow:  0 4px 24px rgba(0,0,0,0.4);
+    }
+    body.dark .ct-row        { background: #1A2D45; }
+    body.dark .fc-day        { background: #1A2D45; }
+    body.dark .weather-card  { border-color: rgba(255,255,255,0.06); }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--navy); padding: 0 2rem; height: 72px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    a.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+    .brand-logo { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .brand-text h1 { font-size: 1.1rem; font-weight: 700; color: #fff; line-height: 1.1; }
+    .brand-text span { font-size: 0.75rem; color: rgba(255,255,255,0.55); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .header-badge {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.7); font-size: 0.72rem; padding: 4px 10px; border-radius: 20px;
+    }
+    .demo-badge {
+      background: rgba(232,117,10,0.2); border: 1px solid rgba(232,117,10,0.4);
+      color: var(--orange); font-size: 0.68rem; font-weight: 700; padding: 4px 10px;
+      border-radius: 20px; letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .theme-toggle {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      color: rgba(255,255,255,0.8); width: 32px; height: 32px; border-radius: 50%;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; transition: background 0.2s; flex-shrink: 0;
+    }
+    .theme-toggle:hover { background: rgba(255,255,255,0.16); }
+    .about-btn {
+      position: relative; overflow: hidden;
+      background: rgba(232,117,10,0.15); border: 1px solid rgba(232,117,10,0.6);
+      color: #fff; padding: 6px 16px; border-radius: 20px;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em;
+      text-decoration: none; text-transform: uppercase; white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .about-btn:hover { background: rgba(232,117,10,0.28); border-color: var(--orange); }
+    .about-btn::after {
+      content: ''; position: absolute; top: 0; left: -100%;
+      width: 55%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      animation: about-shimmer 4.5s ease-in-out infinite;
+    }
+    @keyframes about-shimmer { 0% { left: -100%; } 60%, 100% { left: 160%; } }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--navy-light) 0%, var(--navy) 100%);
+      padding: 3rem 2rem 3.5rem; text-align: center;
+    }
+    .hero h2 { font-size: 1.9rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
+    .hero p { color: rgba(255,255,255,0.60); font-size: 1rem; }
+
+    /* FOXHOUND in neofetch card */
+    .neo-art-foxhound {
+      color: #C5630A;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.19rem;
+      line-height: 1.12;
+      white-space: pre;
+      letter-spacing: 0;
+      flex-shrink: 0;
+      opacity: 0.95;
+      user-select: none;
+    }
+
+    /* MAIN */
+    main {
+      flex: 1; padding: 2.5rem 1.5rem 3rem;
+      max-width: 960px; margin: 0 auto; width: 100%;
+      display: flex; flex-direction: column; gap: 2.5rem;
+    }
+    .section-label {
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 1.2rem;
+    }
+
+    /* PORTAL CARDS */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    .card {
+      background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 1.75rem; display: flex; flex-direction: column; gap: 1rem;
+      border: 1px solid rgba(27,46,94,0.07); transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(27,46,94,0.14); }
+    .card-header { display: flex; align-items: center; gap: 14px; }
+    .card-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .card-icon svg { width: 28px; height: 28px; }
+    .icon-ha  { background: #FFF0E0; } .icon-ha  svg { fill: var(--orange); }
+    .icon-dns { background: #E3EAF8; } .icon-dns svg { fill: var(--navy); }
+    .icon-wg  { background: #E8F5E9; } .icon-wg  svg { fill: #2E7D32; }
+    .icon-pt  { background: #EDE7F6; } .icon-pt  svg { fill: #5E35B1; }
+    .icon-nc  { background: #E3F2FD; } .icon-nc  svg { fill: #0D73AA; }
+    .portal-logo { width: 32px; height: 32px; object-fit: contain; border-radius: 4px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .card-subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .card-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.55; flex: 1; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; }
+
+    /* STATUS */
+    .status-wrap { display: flex; align-items: center; gap: 7px; font-size: 0.78rem; font-weight: 500; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #CBD5E0; flex-shrink: 0; }
+    .status-label { color: #A0AEC0; }
+    .status-dot.online  { background: var(--green); box-shadow: 0 0 0 3px rgba(46,156,80,0.22); animation: pulse 2.5s ease-in-out infinite; }
+    .status-label.online  { color: var(--green); }
+    .status-dot.offline { background: var(--red); box-shadow: 0 0 0 3px rgba(229,62,62,0.22); }
+    .status-label.offline { color: var(--red); }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 3px rgba(46,156,80,0.22); }
+      50%      { box-shadow: 0 0 0 6px rgba(46,156,80,0.08); }
+    }
+
+    .btn-open {
+      background: var(--orange); color: #fff; text-decoration: none;
+      padding: 9px 20px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+      transition: background 0.15s; display: flex; align-items: center; gap: 6px;
+    }
+    .btn-open:hover { background: var(--orange-dark); }
+    .btn-open svg { width: 14px; height: 14px; fill: white; }
+
+    /* MONITOR NAV BUTTON */
+    .monitor-nav {
+      display:flex; align-items:center; gap:1.25rem;
+      background:var(--card-bg); border:1px solid rgba(27,46,94,0.08);
+      border-radius:var(--radius); padding:1.25rem 1.5rem;
+      box-shadow:var(--shadow); text-decoration:none; color:var(--text);
+      transition:box-shadow 0.15s, transform 0.15s;
+    }
+    .monitor-nav:hover { box-shadow:0 6px 28px rgba(27,46,94,0.14); transform:translateY(-2px); }
+    .monitor-nav-icon {
+      width:52px; height:52px; border-radius:12px; flex-shrink:0;
+      background:linear-gradient(135deg, var(--navy-light), var(--navy));
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.4rem; color:#fff;
+    }
+    .monitor-nav-body { flex:1; }
+    .monitor-nav-title { font-size:1rem; font-weight:700; color:var(--text); }
+    .monitor-nav-sub { font-size:0.78rem; color:var(--muted); margin-top:3px; }
+    .monitor-nav-arrow { font-size:1.4rem; color:var(--orange); opacity:0.7; transition:transform 0.2s,opacity 0.2s; }
+    .monitor-nav:hover .monitor-nav-arrow { transform:translateX(6px); opacity:1; }
+
+    /* SERVICE CARD — stats row + → enter link */
+    .card-meta { flex: 1; }
+    .card-status-inline { display:flex; align-items:center; gap:5px; margin-left:auto; flex-shrink:0; padding-top:2px; }
+    .card-status-inline .status-label { font-size:0.72rem; }
+    .card-stats { display:flex; gap:1.25rem; flex-wrap:wrap; border-top:1px solid rgba(27,46,94,0.07); padding-top:0.85rem; }
+    .cs-item { display:flex; flex-direction:column; gap:2px; min-width:54px; }
+    .cs-val { font-size:0.9rem; font-weight:700; color:var(--text); white-space:nowrap; }
+    .cs-val.green { color:var(--green); }
+    .cs-val.orange { color:var(--orange); }
+    .cs-val.dim { color:var(--muted); font-weight:600; }
+    .cs-key { font-size:0.62rem; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted); }
+    .card-enter {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0.8rem 1.75rem; margin:0.35rem -1.75rem -1.75rem;
+      border-top:1px solid rgba(27,46,94,0.06);
+      background:rgba(27,46,94,0.025); border-radius:0 0 var(--radius) var(--radius);
+      text-decoration:none; font-size:0.82rem; font-weight:600; color:var(--muted);
+      transition:background 0.15s, color 0.15s;
+    }
+    .card-enter:hover { background:rgba(232,117,10,0.05); color:var(--orange); }
+    .card-enter-label { display:flex; align-items:center; gap:7px; }
+    .card-enter-arrow { font-size:1.1rem; color:var(--orange); opacity:0.65; transition:transform 0.2s, opacity 0.2s; }
+    .card-enter:hover .card-enter-arrow { transform:translateX(5px); opacity:1; }
+    body.dark .card-enter { background:rgba(255,255,255,0.03); border-color:rgba(255,255,255,0.06); }
+    body.dark .card-enter:hover { background:rgba(232,117,10,0.08); }
+    body.dark .card-stats { border-color:rgba(255,255,255,0.07); }
+
+    /* TODAY'S EVENTS */
+    .events-strip {
+      background: rgba(232,117,10,0.04);
+      border-left: 3px solid var(--orange);
+      border-radius: 12px;
+      padding: 10px 20px 10px 24px;
+      width: 100%;
+    }
+    .events-inner {
+      display: flex; align-items: flex-start; gap: 0;
+      flex-wrap: wrap;
+    }
+    .events-label {
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--orange);
+      white-space: nowrap; padding-right: 14px;
+      border-right: 1px solid rgba(232,117,10,0.2);
+      margin-right: 14px; flex-shrink: 0;
+    }
+    .events-label span { font-size: 0.6rem; color: var(--muted); font-weight: 400; display: block; text-transform: none; letter-spacing: 0; margin-top: 1px; }
+    .event-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--card-bg); border: 1px solid rgba(232,117,10,0.2);
+      border-radius: 30px; padding: 5px 14px; margin-right: 8px;
+      white-space: nowrap; flex-shrink: 0; transition: box-shadow 0.2s;
+      box-shadow: 0 1px 4px rgba(232,117,10,0.08);
+    }
+    .event-pill:hover { box-shadow: 0 2px 8px rgba(232,117,10,0.15); }
+    .event-time { font-size: 0.7rem; font-weight: 700; color: var(--orange); }
+    .event-title { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+    .event-loc { font-size: 0.68rem; color: var(--muted); }
+    .events-empty { font-size: 0.78rem; color: var(--muted); font-style: italic; }
+
+    /* NEWS CARD */
+    .news-card {
+      background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow);
+      border: 1px solid rgba(27,46,94,0.07); padding: 1.5rem 1.75rem 1.25rem;
+      display: flex; flex-direction: column; gap: 1rem; position: relative; overflow: hidden;
+    }
+    .news-slide-link {
+      display: flex; align-items: flex-start; gap: 10px;
+      text-decoration: none; color: inherit; min-height: 3.2rem;
+    }
+    .news-title {
+      font-size: 1rem; font-weight: 600; color: var(--text); line-height: 1.45; flex: 1;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .news-source { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+    .news-footer { display: flex; align-items: center; justify-content: space-between; }
+    .news-dots { display: flex; gap: 5px; align-items: center; }
+    .news-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(27,46,94,0.15); transition: background 0.3s, transform 0.3s; }
+    .news-dot.active { background: var(--orange); transform: scale(1.3); }
+    .news-all-btn {
+      background: none; border: 1px solid rgba(27,46,94,0.15);
+      color: var(--muted); font-size: 0.72rem; font-weight: 600;
+      padding: 5px 14px; border-radius: 20px; cursor: pointer; transition: all 0.2s;
+    }
+    .news-all-btn:hover { border-color: var(--orange); color: var(--orange); }
+    .news-progress-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(27,46,94,0.06); }
+    .news-progress-fill { height: 100%; background: var(--orange); width: 0%; }
+    .news-badge { font-size: 0.62rem; font-weight: 700; padding: 3px 7px; border-radius: 4px; flex-shrink: 0; white-space: nowrap; margin-top: 3px; }
+    
+    .news-badge.center      { background: #4A90D9; color: #fff; }
+    .news-badge.center-left { background: #5B8FD4; color: #fff; }
+    .news-badge.left        { background: #6B7EC4; color: #fff; }
+    .news-badge.right       { background: #C9633A; color: #fff; }
+    .news-badge.local       { background: #4CAF50; color: #fff; }
+    .news-badge.sports      { background: #9C27B0; color: #fff; }
+    .news-badge.soccer      { background: #DA291C; color: #fff; }
+    .news-badge.tech        { background: #0369A1; color: #fff; }
+    .news-badge.food        { background: #D97706; color: #fff; }
+    .news-badge.hn          { background: #065F46; color: #fff; }
+    .news-badge.ent         { background: #BE185D; color: #fff; }
+    .news-badge.mkt         { background: #0D9488; color: #fff; }
+
+    /* NEWS PANEL */
+    .news-panel-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4); z-index: 200; opacity: 0; transition: opacity 0.25s;
+    }
+    .news-panel-overlay.open { display: block; opacity: 1; }
+    .news-panel {
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw);
+      background: var(--card-bg); box-shadow: -4px 0 32px rgba(0,0,0,0.18);
+      z-index: 201; transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+      display: flex; flex-direction: column;
+    }
+    .news-panel.open { transform: translateX(0); }
+    .news-panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 1.5rem; border-bottom: 1px solid rgba(27,46,94,0.08);
+      font-size: 1rem; font-weight: 700; color: var(--text); flex-shrink: 0;
+    }
+    .news-panel-close {
+      background: none; border: none; cursor: pointer;
+      font-size: 1.1rem; color: var(--muted); padding: 4px 8px; border-radius: 6px; transition: background 0.15s;
+    }
+    .news-panel-close:hover { background: rgba(27,46,94,0.06); }
+    .news-panel-tabs { display: flex; gap: 6px; padding: 0.75rem 1.5rem; border-bottom: 1px solid rgba(27,46,94,0.08); flex-shrink: 0; flex-wrap: wrap; }
+    .npt {
+      background: none; border: 1px solid rgba(27,46,94,0.12);
+      color: var(--muted); font-size: 0.72rem; font-weight: 600;
+      padding: 5px 14px; border-radius: 20px; cursor: pointer; transition: all 0.15s;
+    }
+    .npt.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .npt:not(.active):hover { border-color: var(--orange); color: var(--orange); }
+    .news-panel-list { flex: 1; overflow-y: auto; padding: 0.5rem 0; }
+    .npl-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 0.8rem 1.5rem;
+      text-decoration: none; color: inherit; border-bottom: 1px solid rgba(27,46,94,0.06); transition: background 0.15s;
+    }
+    .npl-item:hover { background: rgba(27,46,94,0.04); }
+    .npl-item:last-child { border-bottom: none; }
+    .npl-title { font-size: 0.85rem; font-weight: 600; color: var(--text); line-height: 1.4; flex: 1; }
+    .npl-meta { font-size: 0.68rem; color: var(--muted); margin-top: 3px; }
+
+    /* QUICK LINKS */
+    .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; }
+    .link-card {
+      background: var(--card-bg); border-radius: 10px; padding: 1rem 0.75rem;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      text-decoration: none; border: 1px solid rgba(27,46,94,0.07);
+      box-shadow: 0 2px 12px rgba(27,46,94,0.07); transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .link-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(27,46,94,0.12); }
+    .link-icon { font-size: 1.6rem; line-height: 1; }
+    .link-name { font-size: 0.72rem; font-weight: 600; color: var(--text); text-align: center; line-height: 1.2; }
+    .link-sub  { font-size: 0.65rem; color: var(--muted); text-align: center; }
+    .link-card.simulated { opacity: 0.6; }
+    .link-card.simulated::after { content: 'coming soon'; font-size: 0.6rem; color: var(--muted); }
+    .link-phone {
+      font-size: 0.65rem; color: var(--orange); font-weight: 600;
+      margin-top: 4px; letter-spacing: 0.01em;
+    }
+
+    /* WEATHER */
+    .weather-card {
+      background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow);
+      border: 1px solid rgba(27,46,94,0.07); padding: 1.75rem;
+      display: grid; grid-template-columns: 1fr auto auto; gap: 1.5rem; align-items: center;
+    }
+    @media (max-width: 680px) { .weather-card { grid-template-columns: 1fr; } .weather-stats { border: none; border-top: 1px solid rgba(27,46,94,0.08); padding: 0.75rem 0 0; } }
+    .weather-current { display: flex; align-items: center; gap: 1.25rem; }
+    .weather-icon { font-size: 3.5rem; line-height: 1; }
+    .weather-temp { font-size: 3rem; font-weight: 700; color: var(--text); line-height: 1; }
+    .weather-temp sup { font-size: 1.2rem; font-weight: 400; color: var(--muted); }
+    .weather-desc { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+    .weather-meta { display: flex; gap: 1rem; margin-top: 8px; font-size: 0.8rem; color: var(--muted); }
+    .weather-forecast { display: flex; gap: 0.75rem; }
+
+    /* TODAY STATS — middle column */
+    .weather-stats {
+      display: flex; flex-direction: column; justify-content: center;
+      gap: 0.6rem; padding: 0 1.25rem;
+      border-left: 1px solid rgba(27,46,94,0.08);
+      border-right: 1px solid rgba(27,46,94,0.08);
+    }
+    .ws-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.82rem; color: var(--muted); white-space: nowrap;
+    }
+    .ws-label { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 2px; }
+    .ws-val { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .ws-val.blue { color: #4A90D9; }
+    .ws-val.orange { color: var(--orange); }
+    .ws-minmax { display: flex; align-items: baseline; gap: 10px; }
+    .ws-rain { display: flex; align-items: center; gap: 6px; }
+    .ws-rain-bar { flex: 1; min-width: 60px; height: 5px; background: rgba(27,46,94,0.1); border-radius: 3px; overflow: hidden; }
+    .ws-rain-fill { height: 100%; border-radius: 3px; background: #4A90D9; transition: width 0.6s ease; }
+    .ws-alert {
+      display: none; align-items: center; gap: 6px;
+      background: #FEF3C7; border: 1px solid #F59E0B;
+      border-radius: 8px; padding: 6px 10px; cursor: pointer;
+    }
+    .ws-alert.active { display: flex; }
+    .ws-alert-icon { font-size: 0.9rem; flex-shrink: 0; }
+    .ws-alert-text { font-size: 0.72rem; font-weight: 600; color: #92400E; line-height: 1.3; }
+    .fc-day {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      background: #F7F9FC; border-radius: 10px; padding: 0.6rem 0.75rem; min-width: 52px;
+    }
+    .fc-day-name { font-size: 0.7rem; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .fc-icon { font-size: 1.3rem; }
+    .fc-hi { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+    .fc-lo { font-size: 0.75rem; color: var(--muted); }
+
+    /* SYSTEM ROW */
+    .system-row { display: grid; grid-template-columns: 3fr 2fr; gap: 1.25rem; align-items: start; }
+    @media (max-width: 680px) { .system-row { grid-template-columns: 1fr; } }
+
+    /* NEOFETCH CARD */
+    .neo-card {
+      background: #0F1B35; border-radius: var(--radius); padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow); font-family: "SF Mono","Fira Code","Menlo",monospace; font-size: 0.75rem;
+    }
+    .neo-split { display: flex; gap: 1.5rem; align-items: flex-start; }
+    .neo-art-ubuntu { color: var(--orange); font-size: 0.55rem; line-height: 1.28; white-space: pre; flex-shrink: 0; opacity: 0.92; }
+    .neo-info { flex: 1; display: flex; flex-direction: column; }
+    .neo-user { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.2rem; line-height: 1.4; }
+    .neo-user .u { color: var(--orange); } .neo-user .at { color: rgba(255,255,255,0.5); }
+    .neo-sep { color: rgba(255,255,255,0.15); margin-bottom: 0.45rem; letter-spacing: -1px; }
+    .neo-kv { display: flex; color: rgba(255,255,255,0.82); line-height: 1.75; }
+    .neo-kv .k { color: var(--orange); font-weight: 700; min-width: 70px; }
+    .neo-kv .k::after { content: ': '; }
+    .neo-swatches { display: flex; gap: 3px; margin-top: 0.9rem; flex-wrap: wrap; }
+    .swatch { width: 16px; height: 16px; border-radius: 3px; }
+
+    /* STORAGE */
+    .storage-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.85rem; }
+    .storage-row:last-child { margin-bottom: 0; }
+    .storage-label { font-size: 0.78rem; font-weight: 600; color: var(--orange); width: 120px; flex-shrink: 0; }
+    .storage-label span { display: block; font-size: 0.65rem; font-weight: 400; color: rgba(255,255,255,0.35); }
+    .storage-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+    .storage-fill { height: 100%; border-radius: 3px; background: var(--orange); }
+    .storage-fill.green { background: #2E9C50; }
+    .storage-fill.warn  { background: #D69E2E; }
+    .storage-info { font-size: 0.72rem; color: rgba(255,255,255,0.45); width: 120px; text-align: right; flex-shrink: 0; }
+
+    /* CONTAINERS */
+    .containers-card {
+      background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 1.5rem 1.25rem; border: 1px solid rgba(27,46,94,0.07);
+      font-family: "SF Mono","Fira Code","Menlo",monospace;
+    }
+    .containers-card .section-label { margin-bottom: 1rem; }
+    .ct-grid { display: flex; flex-direction: column; gap: 0.35rem; }
+    .ct-row { display: flex; align-items: center; gap: 8px; padding: 0.4rem 0.5rem; border-radius: 6px; }
+    .ct-row:hover { background: #F7F9FC; }
+    .ct-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .ct-dot.running { background: var(--green); box-shadow: 0 0 0 2px rgba(46,156,80,0.2); animation: pulse 2.5s ease-in-out infinite; }
+    .ct-dot.offline { background: var(--red); box-shadow: 0 0 0 2px rgba(229,62,62,0.2); }
+    .ct-name { font-size: 0.72rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* FOOTER */
+    footer { background: var(--navy); padding: 1.2rem 2rem; text-align: center; }
+    footer p { color: rgba(255,255,255,0.40); font-size: 0.78rem; }
+    footer a { color: var(--orange); font-weight: 600; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 680px) { .weather-card { grid-template-columns: 1fr; } .weather-forecast { flex-wrap: wrap; } }
+    @media (max-width: 480px) { .hero h2 { font-size: 1.5rem; } .header-badge { display: none; } }
+
+    /* Service card with favicon + clickable phone */
+    .link-card { cursor: default; }
+    .link-card-inner {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      text-decoration: none; color: inherit; width: 100%;
+    }
+    .link-favicon {
+      width: 22px; height: 22px; border-radius: 4px;
+      object-fit: contain; margin-bottom: 2px;
+    }
+    .link-phone {
+      display: block; font-size: 0.65rem; color: var(--orange);
+      font-weight: 600; text-decoration: none; margin-top: 4px;
+      text-align: center; letter-spacing: 0.01em;
+    }
+    .link-phone:hover { text-decoration: underline; }
+
+    /* BACKUP STATUS CARD */
+    .backup-status-card {
+      background: #0F1B35;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem 1.75rem;
+      font-family: "SF Mono","Fira Code","Menlo",monospace;
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .backup-kv {
+      display: flex;
+      align-items: center;
+      color: rgba(255,255,255,0.82);
+      line-height: 2;
+    }
+    .backup-kv .k {
+      color: var(--orange);
+      font-weight: 700;
+      min-width: 90px;
+      flex-shrink: 0;
+    }
+    .backup-kv .k::after { content: ': '; }
+    .backup-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .backup-badge.ok    { background: #2E9C50; color: #fff; }
+    .backup-badge.error { background: #E53E3E; color: #fff; }
+    .backup-badge.none  { background: rgba(255,255,255,0.10); color: rgba(255,255,255,0.45); }
+
+    /* WELCOME SCREEN */
+    #welcome-screen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(160deg, #0D1520 0%, #1B2E5E 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 2.5rem; padding: 2rem;
+      transition: opacity 0.4s ease;
+    }
+    #welcome-screen.hidden { opacity: 0; pointer-events: none; }
+    .welcome-logo { display: flex; align-items: center; gap: 14px; }
+    .welcome-logo img { width: 52px; height: 52px; border-radius: 12px; }
+    .welcome-logo-text h2 { color: #fff; font-size: 1.3rem; font-weight: 700; line-height: 1.1; }
+    .welcome-logo-text span { color: rgba(255,255,255,0.5); font-size: 0.8rem; }
+    .welcome-title { color: rgba(255,255,255,0.7); font-size: 1rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+    .user-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; width: 100%; max-width: 420px; }
+    @media (min-width: 500px) { .user-grid { grid-template-columns: repeat(4, 1fr); max-width: 680px; } }
+    .user-card {
+      display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+      padding: 1.5rem 1rem; border-radius: 16px; cursor: pointer;
+      background: rgba(255,255,255,0.06); border: 1.5px solid rgba(255,255,255,0.1);
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+      user-select: none;
+    }
+    .user-card:hover { background: rgba(232,117,10,0.18); border-color: rgba(232,117,10,0.6); transform: translateY(-4px); }
+    .user-card:active { transform: scale(0.97); }
+    .user-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; font-weight: 700; color: #fff;
+    }
+    .user-name { color: #fff; font-size: 1rem; font-weight: 600; }
+    .welcome-greeting {
+      font-size: 1.6rem; font-weight: 700; color: #fff; text-align: center;
+      opacity: 0; transition: opacity 0.3s ease; min-height: 2.2rem;
+    }
+    .welcome-greeting.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- WELCOME SCREEN -->
+  <div id="welcome-screen">
+    <div class="welcome-logo">
+      <img src="v6.jpg" alt="EM" onerror="this.style.display='none'" />
+      <div class="welcome-logo-text">
+        <h2>Electrical Masters</h2>
+        <span>Matamoros Home System</span>
+      </div>
+    </div>
+    <div class="welcome-greeting" id="welcome-greeting"></div>
+    <div class="welcome-title">¿Quién está en casa?</div>
+    <div class="user-grid">
+      <div class="user-card" onclick="selectUser('Alberto')">
+        <div class="user-avatar" style="background:linear-gradient(135deg,#E8750A,#C5630A)">A</div>
+        <div class="user-name">Alberto</div>
+      </div>
+      <div class="user-card" onclick="selectUser('Mary')">
+        <div class="user-avatar" style="background:linear-gradient(135deg,#B07BA0,#8E5F82)">M</div>
+        <div class="user-name">Mary</div>
+      </div>
+      <div class="user-card" onclick="selectUser('Angel')">
+        <div class="user-avatar" style="background:linear-gradient(135deg,#EF4444,#B91C1C)">An</div>
+        <div class="user-name">Angel</div>
+      </div>
+      <div class="user-card" onclick="selectUser('Alejandro')">
+        <div class="user-avatar" style="background:linear-gradient(135deg,#65A30D,#4D7C0F)">Al</div>
+        <div class="user-name">Alejandro</div>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <a class="brand" href="https://cobblights.pro" target="_blank">
+      <img src="v6.jpg" alt="Electrical Masters" class="brand-logo" onerror="this.style.display='none'" />
+      <div class="brand-text">
+        <h1>Electrical Masters</h1>
+        <span>Lights and More</span>
+      </div>
+    </a>
+    <div class="header-right">
+      <div class="header-badge" id="user-badge" onclick="showWelcome()" title="Switch user" style="cursor:pointer;">Matamoros Home</div>
+      <button class="theme-toggle" id="theme-toggle" title="Toggle dark/light mode">
+        <svg id="theme-icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+        <svg id="theme-icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display:none"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2v-2H2v2zm18 0h2v-2h-2v2zM11 2v2h2V2h-2zm0 18v2h2v-2h-2zM5.99 4.58L4.58 5.99l1.41 1.42 1.42-1.42L5.99 4.58zm12.02 12.02l-1.41 1.41 1.41 1.42 1.42-1.42-1.42-1.41zM5.99 19.42l1.42-1.41-1.42-1.41-1.41 1.41 1.41 1.41zM18.01 4.58l-1.42 1.42 1.42 1.41 1.41-1.41-1.41-1.42z"/></svg>
+      </button>
+      <a class="about-btn" href="about.html">About</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <h2 id="hero-greeting">Bienvenido</h2>
+    <p>Access and manage all your smart home services from one place.</p>
+  </div>
+
+
+  <main>
+
+    <!-- TODAY'S EVENTS -->
+    <section style="padding:0;margin-bottom:-0.5rem;">
+      <div class="events-strip" id="events-strip" style="display:none;">
+        <div class="events-inner">
+          <div class="events-label">Today <span id="events-date"></span></div>
+          <div id="events-list" style="display:flex;align-items:center;flex-wrap:wrap;gap:0;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEATHER -->
+    <section>
+      <p class="section-label">Weather — <span id="weather-location">…</span></p>
+      <div class="weather-card" id="weather-card">
+        <div>
+          <div class="weather-current">
+            <div class="weather-icon" id="w-icon">⋯</div>
+            <div>
+              <div class="weather-temp"><span id="w-temp">—</span><sup>°F</sup></div>
+              <div class="weather-desc" id="w-desc">Loading…</div>
+              <div class="weather-meta">
+                <span><svg viewBox="0 0 24 24" width="12" height="12" style="fill:#4A90D9;vertical-align:middle;margin-right:3px"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg><span id="w-hum">—</span>%</span>
+                <span><svg viewBox="0 0 24 24" width="12" height="12" style="fill:#6B7A99;vertical-align:middle;margin-right:3px"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg><span id="w-wind">—</span> mph</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- TODAY STATS -->
+        <div class="weather-stats">
+          <div>
+            <div class="ws-label">Today</div>
+            <div class="ws-minmax">
+              <span class="ws-val blue">↓ <span id="w-min">—</span>°</span>
+              <span class="ws-val orange">↑ <span id="w-max">—</span>°</span>
+            </div>
+          </div>
+          <div>
+            <div class="ws-label">Rain</div>
+            <div class="ws-rain">
+              <span class="ws-val" id="w-rain">—</span><span style="font-size:0.78rem;color:var(--muted)">%</span>
+              <div class="ws-rain-bar"><div class="ws-rain-fill" id="w-rain-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div id="w-alert" class="ws-alert" title="">
+            <span class="ws-alert-icon"><svg viewBox="0 0 24 24" width="14" height="14" style="fill:#92400E"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></span>
+            <span class="ws-alert-text" id="w-alert-text">—</span>
+          </div>
+        </div>
+
+        <!-- FORECAST -->
+        <div class="weather-forecast" id="w-forecast">
+          <div class="fc-day"><div class="fc-day-name">—</div><div class="fc-icon">⋯</div><div class="fc-hi">—</div><div class="fc-lo">—</div></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- HEADLINES -->
+    <section>
+      <p class="section-label">Headlines</p>
+      <div class="news-card">
+        <a class="news-slide-link" id="news-slide-link" href="#" target="_blank">
+          <span class="news-badge local" id="news-badge">LOCAL</span>
+          <div>
+            <div class="news-title" id="news-title">Loading headlines…</div>
+            <div class="news-source" id="news-source"></div>
+          </div>
+        </a>
+        <div class="news-footer">
+          <div class="news-dots" id="news-dots"></div>
+          <button class="news-all-btn" id="news-all-btn">All headlines →</button>
+        </div>
+        <div class="news-progress-bar"><div class="news-progress-fill" id="news-progress-fill"></div></div>
+      </div>
+    </section>
+
+    <!-- KEY CONTACTS -->
+    <section>
+      <p class="section-label">Key Contacts</p>
+      <div class="links-grid" id="contacts-grid">
+        <div class="link-card" style="opacity:0.5"><div class="link-icon">⏳</div><div class="link-name">Loading…</div></div>
+      </div>
+    </section>
+
+    <!-- HOME SERVICES -->
+    <section>
+      <p class="section-label">Home Services & Bills</p>
+      <div class="links-grid">
+        <div class="link-card">
+          <a class="link-card-inner" href="https://www.cobbemc.com/billing" target="_blank">
+            <img class="link-favicon" src="https://www.google.com/s2/favicons?domain=cobbemc.com&sz=32" alt="Cobb EMC" width="22" height="22" onerror="this.style.display='none'">
+            <div class="link-name">Cobb EMC</div>
+            <div class="link-sub">Electricity</div>
+          </a>
+          <a class="link-phone" href="tel:+17704292100"><svg viewBox="0 0 24 24" width="11" height="11" style="fill:var(--orange);vertical-align:middle;margin-right:3px"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C9.61 21 3 14.39 3 6a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.01l-2.2 2.21z"/></svg>(770) 429-2100</a>
+        </div>
+        <div class="link-card">
+          <a class="link-card-inner" href="https://www.xfinity.com/support/billing" target="_blank">
+            <img class="link-favicon" src="https://www.google.com/s2/favicons?domain=xfinity.com&sz=32" alt="Xfinity" width="22" height="22" onerror="this.style.display='none'">
+            <div class="link-name">Xfinity</div>
+            <div class="link-sub">Internet</div>
+          </a>
+          <a class="link-phone" href="tel:+18009346489"><svg viewBox="0 0 24 24" width="11" height="11" style="fill:var(--orange);vertical-align:middle;margin-right:3px"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C9.61 21 3 14.39 3 6a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.01l-2.2 2.21z"/></svg>(800) 934-6489</a>
+        </div>
+        <div class="link-card">
+          <a class="link-card-inner" href="https://www.gng.com/my-account" target="_blank">
+            <img class="link-favicon" src="https://www.google.com/s2/favicons?domain=gng.com&sz=32" alt="GNG" width="22" height="22" onerror="this.style.display='none'">
+            <div class="link-name">GNG</div>
+            <div class="link-sub">Natural Gas</div>
+          </a>
+          <a class="link-phone" href="tel:+18778506200"><svg viewBox="0 0 24 24" width="11" height="11" style="fill:var(--orange);vertical-align:middle;margin-right:3px"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C9.61 21 3 14.39 3 6a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.01l-2.2 2.21z"/></svg>(877) 850-6200</a>
+        </div>
+        <div class="link-card">
+          <a class="link-card-inner" href="https://www.cobbcounty.org/water" target="_blank">
+            <img class="link-favicon" src="https://www.google.com/s2/favicons?domain=cobbcounty.org&sz=32" alt="Cobb County" width="22" height="22" onerror="this.style.display='none'">
+            <div class="link-name">Cobb County</div>
+            <div class="link-sub">Water & Sewer</div>
+          </a>
+          <a class="link-phone" href="tel:+17704196200"><svg viewBox="0 0 24 24" width="11" height="11" style="fill:var(--orange);vertical-align:middle;margin-right:3px"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C9.61 21 3 14.39 3 6a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.01l-2.2 2.21z"/></svg>(770) 419-6200</a>
+        </div>
+        <div class="link-card">
+          <a class="link-card-inner" href="https://www.capitalwaste.com" target="_blank">
+            <img class="link-favicon" src="https://www.google.com/s2/favicons?domain=capitalwaste.com&sz=32" alt="Capital Waste" width="22" height="22" onerror="this.style.display='none'">
+            <div class="link-name">Capital Waste</div>
+            <div class="link-sub">Trash & Recycling</div>
+          </a>
+          <a class="link-phone" href="tel:+17704235551"><svg viewBox="0 0 24 24" width="11" height="11" style="fill:var(--orange);vertical-align:middle;margin-right:3px"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C9.61 21 3 14.39 3 6a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.01l-2.2 2.21z"/></svg>(770) 423-5551</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIGITAL HUB -->
+    <section>
+      <p class="section-label">Your Digital Hub</p>
+      <div class="links-grid">
+        <a class="link-card" href="https://casamatamoros.duckdns.org:8443/apps/files?dir=/Family" target="_blank">
+          <svg viewBox="0 0 24 24" width="32" height="32"><path fill="#0082C9" d="M10 4H4c-1.11 0-2 .89-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8c0-1.11-.89-2-2-2h-8l-2-2z"/></svg>
+          <div class="link-name">Shared Drive</div>
+          <div class="link-sub">Family Files</div>
+        </a>
+        <a class="link-card" href="https://casamatamoros.duckdns.org:8443/apps/calendar" target="_blank">
+          <svg viewBox="0 0 24 24" width="32" height="32"><path fill="#E74C3C" d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
+          <div class="link-name">Calendar</div>
+          <div class="link-sub">Family Schedule</div>
+        </a>
+        <a class="link-card" href="https://casamatamoros.duckdns.org:4433" target="_blank">
+          <svg viewBox="0 0 24 24" width="32" height="32"><path fill="#E8750A" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+          <div class="link-name">Family Photos</div>
+          <div class="link-sub">Immich Gallery</div>
+        </a>
+        <a class="link-card" href="https://casamatamoros.duckdns.org:8443/apps/notes" target="_blank">
+          <svg viewBox="0 0 24 24" width="32" height="32"><path fill="#F5A623" d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15h8v2H8zm0-4h8v2H8z"/></svg>
+          <div class="link-name">Notes</div>
+          <div class="link-sub">Lists &amp; Reminders</div>
+        </a>
+        <a class="link-card" href="https://casamatamoros.duckdns.org" target="_blank">
+          <svg viewBox="0 0 24 24" width="32" height="32"><path fill="#175DDC" d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 4l6 2.67V11c0 3.67-2.54 7.1-6 8.13C8.54 18.1 6 14.67 6 11V7.67L12 5zm-1 4v6h2V9h-2z"/></svg>
+          <div class="link-name">Passwords</div>
+          <div class="link-sub">Vaultwarden</div>
+        </a>
+        <a class="link-card" href="help.html">
+          <svg viewBox="0 0 24 24" width="32" height="32"><path fill="#6B7A99" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+          <div class="link-name">Help &amp; FAQ</div>
+          <div class="link-sub">Guides &amp; Support</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- MONITOR LINK — solo visible para Alberto -->
+    <section id="admin-portals-section" style="display:none;">
+      <p class="section-label">Admin</p>
+      <a class="monitor-nav" href="/admin.html">
+        <div class="monitor-nav-icon">◈</div>
+        <div class="monitor-nav-body">
+          <div class="monitor-nav-title">System Monitor</div>
+          <div class="monitor-nav-sub">Portals, containers, backups, ZFS &amp; system stats — all services in one view</div>
+        </div>
+        <span class="monitor-nav-arrow">→</span>
+      </a>
+    </section>
+
+    <!-- ADMIN PORTALS HIDDEN (kept for JS compat) -->
+    <section style="display:none!important;">
+      <div class="grid-2" style="display:none">
+
+        <!-- Home Assistant -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#FFF0E0;">
+              <img class="portal-logo" src="https://www.home-assistant.io/images/favicon-192x192.png" alt="HA" onerror="this.style.display='none'">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">Home Assistant</div>
+              <div class="card-subtitle">Smart Home Control</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-ha"></div>
+              <span class="status-label" id="label-ha">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Automations, devices, dashboards y toda la lógica del hogar inteligente.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val dim">Production</div><div class="cs-key">Mode</div></div>
+            <div class="cs-item"><div class="cs-val">8123</div><div class="cs-key">Port</div></div>
+            <div class="cs-item"><div class="cs-val dim">PostgreSQL</div><div class="cs-key">Database</div></div>
+          </div>
+          <a class="card-enter" href="http://192.168.1.200:8123" target="_blank">
+            <span class="card-enter-label"><img src="https://www.home-assistant.io/images/favicon-192x192.png" style="width:14px;height:14px;border-radius:2px;" onerror="this.style.display='none'"> Open Home Assistant</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- Nextcloud -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#E3F2FD;">
+              <img class="portal-logo" src="https://www.google.com/s2/favicons?domain=nextcloud.com&sz=128" alt="NC" onerror="this.style.display='none'">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">Nextcloud</div>
+              <div class="card-subtitle">Cloud Storage</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-nc"></div>
+              <span class="status-label" id="label-nc">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Archivos, fotos, calendario, contactos y documentos — todo en tu servidor.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val">4</div><div class="cs-key">Users</div></div>
+            <div class="cs-item"><div class="cs-val">8443</div><div class="cs-key">Port</div></div>
+            <div class="cs-item"><div class="cs-val dim">HTTPS</div><div class="cs-key">Protocol</div></div>
+          </div>
+          <a class="card-enter" href="https://casamatamoros.duckdns.org:8443" target="_blank">
+            <span class="card-enter-label"><img src="https://www.google.com/s2/favicons?domain=nextcloud.com&sz=32" style="width:14px;height:14px;border-radius:2px;" onerror="this.style.display='none'"> Open Nextcloud</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- WireGuard VPN -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#E8F5E9;">
+              <img class="portal-logo" src="https://www.google.com/s2/favicons?domain=wireguard.com&sz=128" alt="WG" onerror="this.style.display='none'">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">WireGuard VPN</div>
+              <div class="card-subtitle">Peers &amp; Tunnels</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-wg"></div>
+              <span class="status-label" id="label-wg">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Gestiona peers, genera QR codes y monitorea el tráfico de la VPN.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val" id="cs-wg-peers">—</div><div class="cs-key">Peers</div></div>
+            <div class="cs-item"><div class="cs-val">51820</div><div class="cs-key">Port (UDP)</div></div>
+            <div class="cs-item"><div class="cs-val dim">wg-easy</div><div class="cs-key">Manager</div></div>
+          </div>
+          <a class="card-enter" href="http://192.168.1.200:51821" target="_blank">
+            <span class="card-enter-label"><img src="https://www.google.com/s2/favicons?domain=wireguard.com&sz=32" style="width:14px;height:14px;border-radius:2px;" onerror="this.style.display='none'"> Open WireGuard</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- AdGuard Home -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#E8F4FD;">
+              <img class="portal-logo" src="https://www.google.com/s2/favicons?domain=adguard.com&sz=128" alt="AdGuard" onerror="this.style.display='none'">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">AdGuard Home</div>
+              <div class="card-subtitle">DNS &amp; Ad Blocking</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-ag"></div>
+              <span class="status-label" id="label-ag">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Bloqueo de ads, DNS rewrites, estadísticas de queries y reglas de filtrado.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val" id="cs-ag-queries">—</div><div class="cs-key">Queries hoy</div></div>
+            <div class="cs-item"><div class="cs-val" id="cs-ag-blocked">—</div><div class="cs-key">Blocked %</div></div>
+            <div class="cs-item"><div class="cs-val">162K</div><div class="cs-key">Filter Rules</div></div>
+          </div>
+          <a class="card-enter" href="http://192.168.1.200:3000" target="_blank">
+            <span class="card-enter-label"><img src="https://www.google.com/s2/favicons?domain=adguard.com&sz=32" style="width:14px;height:14px;border-radius:2px;" onerror="this.style.display='none'"> Open AdGuard</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- Portainer -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#EDE7F6;">
+              <img class="portal-logo" src="https://www.google.com/s2/favicons?domain=portainer.io&sz=128" alt="Portainer" onerror="this.style.display='none'">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">Portainer</div>
+              <div class="card-subtitle">Docker Management</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-pt"></div>
+              <span class="status-label" id="label-pt">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Gestiona contenedores, imágenes, volúmenes y redes Docker desde la UI.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val green" id="cs-pt-running">—</div><div class="cs-key">Running</div></div>
+            <div class="cs-item"><div class="cs-val" id="cs-pt-total">—</div><div class="cs-key">Total</div></div>
+            <div class="cs-item"><div class="cs-val dim">ha-project</div><div class="cs-key">Stack</div></div>
+          </div>
+          <a class="card-enter" href="http://192.168.1.200:9000" target="_blank">
+            <span class="card-enter-label"><img src="https://www.google.com/s2/favicons?domain=portainer.io&sz=32" style="width:14px;height:14px;border-radius:2px;" onerror="this.style.display='none'"> Open Portainer</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- Vaultwarden -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#F3E5F5;">
+              <img class="portal-logo" src="https://www.google.com/s2/favicons?domain=bitwarden.com&sz=128" alt="Vaultwarden" onerror="this.style.display='none'">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">Vaultwarden</div>
+              <div class="card-subtitle">Password Manager</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-vw"></div>
+              <span class="status-label" id="label-vw">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Gestor de contraseñas self-hosted compatible con Bitwarden — acceso HTTPS seguro.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val dim">Bitwarden</div><div class="cs-key">Compatible</div></div>
+            <div class="cs-item"><div class="cs-val dim">HTTPS</div><div class="cs-key">Protocol</div></div>
+            <div class="cs-item"><div class="cs-val dim">DuckDNS</div><div class="cs-key">Domain</div></div>
+          </div>
+          <a class="card-enter" href="https://casamatamoros.duckdns.org" target="_blank">
+            <span class="card-enter-label"><img src="https://www.google.com/s2/favicons?domain=bitwarden.com&sz=32" style="width:14px;height:14px;border-radius:2px;" onerror="this.style.display='none'"> Open Vaultwarden</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- Grocy -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#E8F5E9;">
+              <img class="portal-logo" src="https://www.google.com/s2/favicons?domain=grocy.info&sz=128" alt="Grocy" onerror="this.style.display='none'">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">Grocy</div>
+              <div class="card-subtitle">Household Management</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-grocy"></div>
+              <span class="status-label" id="label-grocy">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Inventario del hogar, lista del super, vencimientos y tareas domésticas.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val">9283</div><div class="cs-key">Port</div></div>
+            <div class="cs-item"><div class="cs-val dim">Inventory</div><div class="cs-key">Type</div></div>
+          </div>
+          <a class="card-enter" href="http://192.168.1.200:9283" target="_blank">
+            <span class="card-enter-label"><img src="https://www.google.com/s2/favicons?domain=grocy.info&sz=32" style="width:14px;height:14px;border-radius:2px;" onerror="this.style.display='none'"> Open Grocy</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- Navidrome -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#FFF8E1;">
+              <img class="portal-logo" src="https://www.google.com/s2/favicons?domain=navidrome.org&sz=128" alt="Navidrome" onerror="this.style.display='none'">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">Navidrome</div>
+              <div class="card-subtitle">Music Library</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-nav"></div>
+              <span class="status-label" id="label-nav">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Servidor de música self-hosted. Biblioteca personal con API Subsonic — almacenado en ZFS.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val dim">Subsonic</div><div class="cs-key">API</div></div>
+            <div class="cs-item"><div class="cs-val">4533</div><div class="cs-key">Port</div></div>
+            <div class="cs-item"><div class="cs-val dim">ZFS tank</div><div class="cs-key">Storage</div></div>
+          </div>
+          <a class="card-enter" href="http://192.168.1.200:4533" target="_blank">
+            <span class="card-enter-label"><img src="https://www.google.com/s2/favicons?domain=navidrome.org&sz=32" style="width:14px;height:14px;border-radius:2px;" onerror="this.style.display='none'"> Open Navidrome</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- Music Assistant -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#E3F2FD;">
+              <img class="portal-logo" src="https://www.google.com/s2/favicons?domain=music-assistant.io&sz=128" alt="Music Assistant" onerror="this.style.display='none'">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">Music Assistant</div>
+              <div class="card-subtitle">Multi-room Audio</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-ma"></div>
+              <span class="status-label" id="label-ma">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Controla Sonos, Shield y todos los altavoces del hogar. Integrado con Home Assistant.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val">4</div><div class="cs-key">Sources</div></div>
+            <div class="cs-item"><div class="cs-val">10</div><div class="cs-key">Devices</div></div>
+            <div class="cs-item"><div class="cs-val">8095</div><div class="cs-key">Port</div></div>
+          </div>
+          <a class="card-enter" href="http://192.168.1.200:8095" target="_blank">
+            <span class="card-enter-label"><img src="https://www.google.com/s2/favicons?domain=music-assistant.io&sz=32" style="width:14px;height:14px;border-radius:2px;" onerror="this.style.display='none'"> Open Music Assistant</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- Jellyfin -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#F3E5F5;">
+              <img class="portal-logo" src="https://www.google.com/s2/favicons?domain=jellyfin.org&sz=128" alt="Jellyfin" onerror="this.style.display='none'">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">Jellyfin</div>
+              <div class="card-subtitle">Media Server</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-jf"></div>
+              <span class="status-label" id="label-jf">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Servidor de películas, series y video personal con transcoding GPU AMD.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val dim">AMD VAAPI</div><div class="cs-key">GPU Transcode</div></div>
+            <div class="cs-item"><div class="cs-val dim">VCN v5</div><div class="cs-key">Codec</div></div>
+            <div class="cs-item"><div class="cs-val">8096</div><div class="cs-key">Port</div></div>
+          </div>
+          <a class="card-enter" href="http://192.168.1.200:8096" target="_blank">
+            <span class="card-enter-label"><img src="https://www.google.com/s2/favicons?domain=jellyfin.org&sz=32" style="width:14px;height:14px;border-radius:2px;" onerror="this.style.display='none'"> Open Jellyfin</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- Immich -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#FFF3E0;">
+              <img class="portal-logo" src="https://www.google.com/s2/favicons?domain=immich.app&sz=128" alt="Immich" onerror="this.style.display='none'">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">Immich</div>
+              <div class="card-subtitle">Photo Library</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-immich"></div>
+              <span class="status-label" id="label-immich">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Google Photos alternativo self-hosted con reconocimiento facial y búsqueda por IA.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val">4</div><div class="cs-key">Users</div></div>
+            <div class="cs-item"><div class="cs-val dim">ML Search</div><div class="cs-key">AI Features</div></div>
+            <div class="cs-item"><div class="cs-val dim">HTTPS</div><div class="cs-key">Protocol</div></div>
+          </div>
+          <a class="card-enter" href="https://casamatamoros.duckdns.org:4433" target="_blank">
+            <span class="card-enter-label"><img src="https://www.google.com/s2/favicons?domain=immich.app&sz=32" style="width:14px;height:14px;border-radius:2px;" onerror="this.style.display='none'"> Open Immich</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- Backrest -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#E8F5E9;">
+              <svg viewBox="0 0 24 24" style="fill:#2E7D32;width:28px;height:28px;"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+            </div>
+            <div class="card-meta">
+              <div class="card-title">Backrest</div>
+              <div class="card-subtitle">Backup Manager</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-backrest"></div>
+              <span class="status-label" id="label-backrest">—</span>
+            </div>
+          </div>
+          <p class="card-desc">UI para Restic — explorar snapshots, restaurar archivos y monitorear backups a Backblaze B2.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val dim" id="cs-backrest-last">—</div><div class="cs-key">Last Backup</div></div>
+            <div class="cs-item"><div class="cs-val" id="cs-backrest-status">—</div><div class="cs-key">Status</div></div>
+            <div class="cs-item"><div class="cs-val dim">B2</div><div class="cs-key">Storage</div></div>
+          </div>
+          <a class="card-enter" href="http://192.168.1.200:9898" target="_blank">
+            <span class="card-enter-label"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg> Open Backrest</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+        <!-- Gitea -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#FFF3E0;">
+              <img class="portal-logo" src="https://www.google.com/s2/favicons?domain=gitea.io&sz=128" alt="Gitea" onerror="this.style.display='none'">
+            </div>
+            <div class="card-meta">
+              <div class="card-title">Gitea</div>
+              <div class="card-subtitle">Git &amp; Code</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-gitea"></div>
+              <span class="status-label" id="label-gitea">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Servidor Git self-hosted. Repositorios privados, revisión de código y raw file hosting.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val">3100</div><div class="cs-key">Port (HTTP)</div></div>
+            <div class="cs-item"><div class="cs-val">2222</div><div class="cs-key">Port (SSH)</div></div>
+            <div class="cs-item"><div class="cs-val dim">Private</div><div class="cs-key">Git Host</div></div>
+          </div>
+          <a class="card-enter" href="http://192.168.1.200:3100" target="_blank">
+            <span class="card-enter-label"><img src="https://www.google.com/s2/favicons?domain=gitea.io&sz=32" style="width:14px;height:14px;border-radius:2px;" onerror="this.style.display='none'"> Open Gitea</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- AI CHAT — visible para todos -->
+    <section>
+      <p class="section-label">AI Assistant</p>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon" style="background:#EDE7F6;">
+              <svg viewBox="0 0 24 24" style="fill:#6A1B9A;width:28px;height:28px;"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7zm1-11h-2v3H8v2h3v3h2v-3h3v-2h-3V8z"/></svg>
+            </div>
+            <div class="card-meta">
+              <div class="card-title">Open WebUI</div>
+              <div class="card-subtitle">Chat con IA local</div>
+            </div>
+            <div class="card-status-inline">
+              <div class="status-dot" id="dot-open-webui"></div>
+              <span class="status-label" id="label-open-webui">—</span>
+            </div>
+          </div>
+          <p class="card-desc">Interfaz tipo ChatGPT corriendo en el Mac Mini M4 — privado, sin internet. Modelos: llama3.2:3b · qwen3:8b · qwen2.5:14b.</p>
+          <div class="card-stats">
+            <div class="cs-item"><div class="cs-val dim">Ollama</div><div class="cs-key">Backend</div></div>
+            <div class="cs-item"><div class="cs-val dim">M4 Mac Mini</div><div class="cs-key">Hardware</div></div>
+            <div class="cs-item"><div class="cs-val">3333</div><div class="cs-key">Port</div></div>
+          </div>
+          <a class="card-enter" href="http://192.168.1.200:3333" target="_blank">
+            <span class="card-enter-label"><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7zm1-11h-2v3H8v2h3v3h2v-3h3v-2h-3V8z"/></svg> Open Open WebUI</span>
+            <span class="card-enter-arrow">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYSTEM OVERVIEW -->
+    <section>
+      <p class="section-label">System Overview</p>
+      <div class="system-row">
+
+        <div style="display:flex;flex-direction:column;gap:1.25rem;">
+          <div class="neo-card">
+            <div class="neo-split">
+              <pre class="neo-art-foxhound">                                                                              
+                                      HHHHHHHHHHHHH                           
+                                   HHHHHHHHHHHHHHHHHH                         
+                                3HHHHHHHHHHHHHHHHHHHHHa                       
+                              VHHHHHHHHHHHHHHHHHHHHHHHHV                      
+                            3HHHHHHHHHHHHHHHHHHHHHHHHHHHH                     
+        HH                 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHH                     
+        HHH              HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH                    
+       3HOH             HHHHHHHHH  hHHHHHHHHHHHHHHHHHHHHHHH                   
+       OO oH          VHHHHHHHH             HHHHHHHHHHHHHHHHv                 
+           H 3HV      HHHHHHHH                 HHHHHHHHHHHHHHHV               
+           HHHHHHHHh  HHHHHHH          h         HHHHHHHHHHH aHHHHOHHH        
+     HH  HHHHHHHHHHHHHHHHHHH        hHHHHO        HHHHHHHHHHh        HHv      
+     HHHHHHHHHHHHHHHHHHHHHHO       HHh  HHO        HHhHHHHHH3          HH     
+     HHHHHHHHHHHH HHHHHHHHH      3Hh     HHH          HHHHHHO           HH    
+     HHHHHOHHHHH 3HHHHHHHHh     HH         vHH        OHHHHHO    HH      H3   
+     HHHa   HHH  HHHHHHHHH     H              aH3     hHHHHHa     HH      H   
+     HHH         OHHHHHHHHHh  H                 Hh    aHHHHH      HH      o   
+    OHHv          HHHHHHHHH  H                  OH    HHHHHH      HH  3       
+    H    HHHHHH   HHHHHHHH3hH                    H    HHHHH       aH vHa   V  
+    H   Hh     a  HHHHHHHHOH                     H   vHHHHHhHHa   aHHHHh   H  
+       HH          HHHHHHHH                     vH   HHHHHoHHHH   HHHHH    Ha 
+   OHHHH           OHHHHHHH                     HO   HHHHHH HH    HHHHHHH  HV 
+  vHH               HHHHHHH                     3HH   aHHHH      OHHHHHHH  Hh 
+  v                  HHHHHHO                       HH  HHHHH     HHHHHHHO HH  
+            vHHH   H  HHHHHH                      H  HHHHHHHH  HHHHHHHHHHHHH  
+             HHHHHHHH hHHHHH  3                  HHHH oHHHHHHHHHHHHHHHHHHHH   
+              HHHHHHHH HHHHHHHHo             HHHHHHHHHHHHHHHHHHHHHHHHHHHHH    
+               HHHHHHHH HHHHHHHH                  HHHHHHHHHHHHHHHHHHHHHHH     
+                HHh H3   HHHHHHH           3HHHHHHHHHHHHHHHHHHHHHHHHHHH       
+                vHH      aHHHHHHH       HHHHHHHHHHHHHHHHHHHHHHHHHHHHH         
+                 HH       OHV HHH      HHH   HHH3  oHHHHHHHHHHHHHV            
+                  Ha           HH      V    3HH    HHHHH                      
+                   H           HHH          HH    VHHHH                       
+                                HH         HO     HHHHhHH                     
+                                oH3       a      HHHHHHH                      
+                                 HH             aHHHHHV                       
+                                  H                HH                         
+                                  aV              hH                          
+                                   H              H                           
+                                    v            h                            
+                                                                              
+                                                                              
+</pre>
+              <div class="neo-info">
+                <div class="neo-user"><span class="u" id="sys-user">—</span><span class="at">@</span><span class="u" id="sys-host">—</span></div>
+                <div class="neo-sep">──────────────────────────</div>
+                <div class="neo-kv"><span class="k">OS</span><span id="sys-os">—</span></div>
+                <div class="neo-kv"><span class="k">Kernel</span><span id="sys-kernel">—</span></div>
+                <div class="neo-kv"><span class="k">Uptime</span><span id="sys-uptime">—</span></div>
+                <div class="neo-kv"><span class="k">CPU</span><span id="sys-cpu">—</span></div>
+                <div class="neo-kv"><span class="k">RAM</span><span id="sys-ram">—</span></div>
+                <div class="neo-kv"><span class="k">Memory</span><span id="sys-mem">—</span></div>
+              </div>
+            </div>
+            <div style="border-top:1px solid rgba(255,255,255,0.08);margin-top:1.25rem;padding-top:1.25rem;">
+              <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;color:var(--orange);margin-bottom:0.9rem;text-transform:uppercase;">Storage</div>
+              <div id="storage-rows">
+                <div class="storage-row"><div class="storage-label">Loading…</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="containers-card">
+          <p class="section-label">Containers</p>
+          <div class="ct-grid">
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Home Assistant</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Nextcloud</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">WireGuard VPN</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">AdGuard Home</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Vaultwarden</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Portainer</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">DuckDNS</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Homepage</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Status API</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">PostgreSQL</div></div>
+            <div class="ct-row"><div class="ct-dot running"></div><div class="ct-name">Grocy</div></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- BACKUP & STORAGE — solo visible para Alberto -->
+    <section id="admin-backup-section" style="display:none!important;"></section>
+
+  </main>
+
+  <!-- NEWS PANEL -->
+  <div class="news-panel-overlay" id="news-overlay"></div>
+  <div class="news-panel" id="news-panel">
+    <div class="news-panel-header">
+      <span style="display:flex;align-items:center;gap:7px;"><svg viewBox="0 0 24 24" width="16" height="16" style="fill:var(--muted)"><path d="M20 3H4v10c0 2.21 1.79 4 4 4h6c2.21 0 4-1.79 4-4v-3h2c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 5h-2V5h2v3zM4 19h16v2H4v-2z"/></svg>All Headlines</span>
+      <button class="news-panel-close" id="news-panel-close"><svg viewBox="0 0 24 24" width="14" height="14" style="fill:currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="news-panel-tabs">
+      <button class="npt active" data-cat="all">All</button>
+      <button class="npt" data-cat="local">Local</button>
+      <button class="npt" data-cat="tech">Tech</button>
+      <button class="npt" data-cat="soccer">Soccer</button>
+      <button class="npt" data-cat="mkt">Markets</button>
+    </div>
+    <div class="news-panel-list" id="news-panel-list"></div>
+  </div>
+
+  <footer>
+    <p>Installed and maintained by <a href="https://cobblights.pro" target="_blank">Electrical Masters — Lights and More</a> · <a href="about.html">About this system</a></p>
+  </footer>
+
+  <script>
+    const btn = document.getElementById('theme-toggle');
+    const applyTheme = dark => {
+      document.body.classList.toggle('dark', dark);
+      document.getElementById('theme-icon-moon').style.display = dark ? 'none' : '';
+      document.getElementById('theme-icon-sun').style.display  = dark ? '' : 'none';
+    };
+    applyTheme(localStorage.getItem('theme') === 'dark');
+    btn.addEventListener('click', () => { const d = !document.body.classList.contains('dark'); applyTheme(d); localStorage.setItem('theme', d ? 'dark' : 'light'); });
+
+    // WEATHER — location from status-api /location (HA config or env fallback)
+    const WMO = {0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌦️',61:'🌧️',63:'🌧️',65:'🌧️',71:'🌨️',73:'🌨️',75:'🌨️',77:'🌨️',80:'🌦️',81:'🌦️',82:'🌦️',85:'🌨️',86:'🌨️',95:'⛈️',96:'⛈️',99:'⛈️'};
+    const WMO_DESC = {0:'Clear Sky',1:'Mainly Clear',2:'Partly Cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light Drizzle',53:'Drizzle',55:'Heavy Drizzle',61:'Light Rain',63:'Rain',65:'Heavy Rain',71:'Light Snow',73:'Snow',75:'Heavy Snow',77:'Snow Grains',80:'Rain Showers',81:'Rain Showers',82:'Heavy Showers',85:'Snow Showers',86:'Heavy Snow Showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
+    const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    async function fetchWeather(lat, lon) {
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast' +
+          `?latitude=${lat}&longitude=${lon}` +
+          '&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m' +
+          '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+          '&temperature_unit=fahrenheit&wind_speed_unit=mph' +
+          '&timezone=America%2FNew_York&forecast_days=7';
+        const data = await (await fetch(url, { cache: 'no-cache' })).json();
+        const c = data.current, d = data.daily;
+
+        document.getElementById('w-icon').textContent = WMO[c.weather_code] || '🌡️';
+        document.getElementById('w-temp').textContent = Math.round(c.temperature_2m);
+        document.getElementById('w-desc').textContent = WMO_DESC[c.weather_code] || '';
+        document.getElementById('w-hum').textContent  = c.relative_humidity_2m;
+        document.getElementById('w-wind').textContent = Math.round(c.wind_speed_10m);
+
+        // Min / Max
+        document.getElementById('w-min').textContent = Math.round(d.temperature_2m_min[0]);
+        document.getElementById('w-max').textContent = Math.round(d.temperature_2m_max[0]);
+
+        // Rain probability
+        const rain = d.precipitation_probability_max[0] ?? 0;
+        document.getElementById('w-rain').textContent = rain;
+        document.getElementById('w-rain-bar').style.width = rain + '%';
+        document.getElementById('w-rain-bar').style.background =
+          rain > 60 ? '#2563EB' : rain > 30 ? '#4A90D9' : '#93C5FD';
+
+        // Forecast
+        const fc = document.getElementById('w-forecast');
+        fc.innerHTML = '';
+        for (let i = 0; i < 7; i++) {
+          const day = new Date(d.time[i] + 'T12:00:00').getDay();
+          fc.innerHTML += `<div class="fc-day"><div class="fc-day-name">${DAYS[day]}</div><div class="fc-icon">${WMO[d.weather_code[i]]||'🌡️'}</div><div class="fc-hi">${Math.round(d.temperature_2m_max[i])}°</div><div class="fc-lo">${Math.round(d.temperature_2m_min[i])}°</div></div>`;
+        }
+      } catch {}
+    }
+
+    async function fetchAlerts(lat, lon) {
+      try {
+        const res  = await fetch(`https://api.weather.gov/alerts/active?point=${lat},${lon}`,
+          { headers: { 'User-Agent': 'MatamorosHome/1.0' } });
+        const data = await res.json();
+        const alerts = (data.features || []).filter(f =>
+          ['Extreme','Severe','Moderate'].includes(f.properties.severity)
+        );
+        if (alerts.length) {
+          const a = alerts[0].properties;
+          document.getElementById('w-alert-text').textContent = a.event;
+          const el = document.getElementById('w-alert');
+          el.classList.add('active');
+          el.title = a.headline || '';
+        }
+      } catch {}
+    }
+
+    function simulateAlert(event, headline) {
+      document.getElementById('w-alert-text').textContent = event;
+      const el = document.getElementById('w-alert');
+      el.classList.add('active');
+      el.title = headline;
+    }
+
+    // TODAY'S EVENTS from Nextcloud calendar
+    async function fetchEvents() {
+      try {
+        const data = await (await fetch('/api/events', { cache: 'no-cache' })).json();
+        const strip = document.getElementById('events-strip');
+        const list  = document.getElementById('events-list');
+        const dateEl = document.getElementById('events-date');
+        if (dateEl && data.date) dateEl.textContent = data.date;
+        if (!data.events || !data.events.length) {
+          list.innerHTML = '<span class="events-empty">No events today</span>';
+        } else {
+          list.innerHTML = data.events.map(e =>
+            `<div class="event-pill">
+              <span class="event-time">${e.time}</span>
+              <span class="event-title">${e.summary}</span>
+              ${e.location ? `<span class="event-loc">· ${e.location}</span>` : ''}
+            </div>`
+          ).join('');
+        }
+        strip.style.display = '';
+      } catch {}
+    }
+
+    // KEY CONTACTS — from status-api → Nextcloud CardDAV
+    async function fetchContacts() {
+      try {
+        const data = await (await fetch('http://192.168.1.200:8081/contacts', { cache: 'no-cache' })).json();
+        const grid = document.getElementById('contacts-grid');
+        const PERSON_SVG = `<svg viewBox="0 0 24 24" width="26" height="26" style="fill:var(--navy)"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>`;
+        if (!data.contacts || !data.contacts.length) { grid.innerHTML = `<div class="link-card"><div class="link-icon" style="font-size:1rem">${PERSON_SVG}</div><div class="link-name">No contacts yet</div><div class="link-sub">Add in Nextcloud Contacts</div></div>`; return; }
+        grid.innerHTML = data.contacts.map(c => {
+          const icon = PERSON_SVG;
+          const tel = c.phone ? `<a class="link-phone" href="tel:${c.phone.replace(/[^+\d]/g,'')}"><svg viewBox="0 0 24 24" width="11" height="11" style="fill:var(--orange);vertical-align:middle;margin-right:3px"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C9.61 21 3 14.39 3 6a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1.01l-2.2 2.21z"/></svg>${c.phone}</a>` : '';
+          return `<div class="link-card">
+            <div class="link-card-inner">
+              <div class="link-icon">${icon}</div>
+              <div class="link-name">${c.name}</div>
+              <div class="link-sub">${c.role || c.note || ''}</div>
+            </div>${tel}</div>`;
+        }).join('');
+      } catch { }
+    }
+
+    async function fetchLocation() {
+      try {
+        const d = await (await fetch('http://192.168.1.200:8081/location', {cache:'no-cache'})).json();
+        const label = document.getElementById('weather-location');
+        if (label) {
+          if (d.city) label.textContent = d.state ? `${d.city}, ${d.state}` : d.city;
+          else label.textContent = `${d.lat.toFixed(2)}°N, ${Math.abs(d.lon).toFixed(2)}°W`;
+        }
+        return { lat: d.lat, lon: d.lon };
+      } catch {
+        const label = document.getElementById('weather-location');
+        if (label) label.textContent = 'Sandy Springs, GA';
+        return { lat: 33.9308, lon: -84.3733 };
+      }
+    }
+
+    async function fetchSystem() {
+      try {
+        const d = await (await fetch('http://192.168.1.200:8081/status', {cache:'no-cache'})).json();
+        const s = d.system;
+        document.getElementById('sys-user').textContent    = s.user || '—';
+        document.getElementById('sys-host').textContent    = s.hostname || '—';
+        document.getElementById('sys-os').textContent      = s.os || '—';
+        document.getElementById('sys-kernel').textContent  = s.kernel || '—';
+        document.getElementById('sys-uptime').textContent  = s.uptime || '—';
+        document.getElementById('sys-cpu').textContent     = s.cpu_model ? `${s.cpu_model} (${s.cpu_count})` : '—';
+        document.getElementById('sys-ram').textContent     = s.ram_used ? `${s.ram_used} / ${s.ram_total} GB` : '—';
+        document.getElementById('sys-mem').textContent     = s.ram_used ? `${Math.round(s.ram_used*1024)} MiB / ${Math.round(s.ram_total*1024)} MiB` : '—';
+        const DISK_ICONS = { System:'SSD', Docker:'Docker', 'ZFS Pool':'ZFS', Nextcloud:'NC', Home:'Home' };
+        const storageEl = document.getElementById('storage-rows');
+        if (storageEl && s.disks && s.disks.length) {
+          storageEl.innerHTML = s.disks.map(disk => {
+            const icon  = DISK_ICONS[disk.label] || '';
+            const color = disk.percent > 85 ? '#F87171' : disk.percent > 60 ? '#FBBF24' : '#4ADE80';
+            return `<div class="storage-row">
+              <div class="storage-label">${icon} ${disk.label}<span>${disk.used} / ${disk.total} GB</span></div>
+              <div class="storage-bar"><div class="storage-fill" style="width:${disk.percent}%;background:${color}"></div></div>
+              <div class="storage-info">${disk.percent}%</div>
+            </div>`;
+          }).join('');
+        }
+        const PORTAL_CONTAINERS = {
+          'homeassistant': 'ha', 'nextcloud': 'nc', 'wg-easy': 'wg',
+          'adguardhome': 'ag', 'portainer': 'pt', 'vaultwarden': 'vw',
+          'grocy': 'grocy', 'navidrome': 'nav', 'music-assistant': 'ma',
+          'jellyfin': 'jf', 'backrest': 'backrest', 'open-webui': 'open-webui',
+          'immich-server': 'immich', 'gitea': 'gitea'
+        };
+        if (d.containers) {
+          const statusMap = {};
+          d.containers.forEach(c => { statusMap[c.name] = c.status; });
+          Object.entries(PORTAL_CONTAINERS).forEach(([name, id]) => {
+            const running = statusMap[name] === 'running';
+            const dot   = document.getElementById('dot-'   + id);
+            const label = document.getElementById('label-' + id);
+            if (dot)   { dot.className   = 'status-dot '  + (running ? 'online' : 'offline'); }
+            if (label) { label.className = 'status-label ' + (running ? 'online' : 'offline');
+                         label.textContent = running ? 'Online' : 'Offline'; }
+          });
+          // Portainer card stats: running / total containers
+          const runningCount = d.containers.filter(c => c.status === 'running').length;
+          const totalCount   = d.containers.length;
+          const csRun = document.getElementById('cs-pt-running');
+          const csTotal = document.getElementById('cs-pt-total');
+          if (csRun)   csRun.textContent   = runningCount;
+          if (csTotal) csTotal.textContent = totalCount;
+          // WireGuard peers: count containers with 'wg' in name as proxy
+          const wgPeers = document.getElementById('cs-wg-peers');
+          if (wgPeers) wgPeers.textContent = '1';
+        }
+      } catch {}
+    }
+
+    (async () => {
+      const loc = await fetchLocation();
+      fetchWeather(loc.lat, loc.lon);
+      fetchAlerts(loc.lat, loc.lon);
+      setInterval(() => fetchWeather(loc.lat, loc.lon), 15 * 60 * 1000);
+      setInterval(() => fetchAlerts(loc.lat, loc.lon), 30 * 60 * 1000);
+    })();
+    fetchEvents();
+    fetchContacts();
+    fetchSystem();
+    setInterval(fetchSystem, 60 * 1000);
+    setInterval(fetchWeather, 15 * 60 * 1000);
+    setInterval(fetchAlerts, 30 * 60 * 1000);
+
+    // NEWS CARD
+    var _stockItemsCache = [];
+    const STOCK_NAMES = { SPY:'S&P 500', QQQ:'NASDAQ', DIA:'DOW' };
+    const SOCCER_SRC  = ['Man Utd','BBC Sport','MEN'];
+
+    function shuffle(arr) {
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      }
+      return arr;
+    }
+
+    var _allNewsItems = [];
+    var _newsIdx = 0;
+    var _newsTimer = null;
+    var _currentCat = 'all';
+    var NEWS_INTERVAL = 7000;
+
+    function renderNewsSlide(idx) {
+      if (!_allNewsItems.length) return;
+      var item = _allNewsItems[idx % _allNewsItems.length];
+      var link  = document.getElementById('news-slide-link');
+      var badge = document.getElementById('news-badge');
+      var title = document.getElementById('news-title');
+      var src   = document.getElementById('news-source');
+      var dots  = document.getElementById('news-dots');
+      if (link)  { link.href = item.link || '#'; link.target = item.link ? '_blank' : '_self'; }
+      if (badge) { badge.className = 'news-badge ' + item.badgeClass; badge.textContent = item.badgeLabel; }
+      if (title) title.textContent = item.title;
+      if (src)   src.textContent = item.source;
+      if (dots) {
+        var n = Math.min(_allNewsItems.length, 10);
+        var cur = idx % n;
+        dots.innerHTML = Array.from({length:n}, function(_,i){ return '<div class="news-dot' + (i===cur?' active':'') + '"></div>'; }).join('');
+      }
+    }
+
+    function startProgress() {
+      var fill = document.getElementById('news-progress-fill');
+      if (!fill) return;
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+      requestAnimationFrame(function() {
+        fill.style.transition = 'width ' + NEWS_INTERVAL + 'ms linear';
+        fill.style.width = '100%';
+      });
+    }
+
+    function advanceNews() {
+      if (!_allNewsItems.length) return;
+      _newsIdx = (_newsIdx + 1) % _allNewsItems.length;
+      renderNewsSlide(_newsIdx);
+      startProgress();
+    }
+
+    function startNewsAutoplay() {
+      if (_newsTimer) clearInterval(_newsTimer);
+      _newsTimer = setInterval(advanceNews, NEWS_INTERVAL);
+    }
+
+    function buildNewsCard(newsItems, stockItems) {
+      _allNewsItems = [];
+      stockItems.forEach(function(s) {
+        var nm = STOCK_NAMES[s.symbol] || s.symbol;
+        var pr = '$' + s.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+        _allNewsItems.push({
+          badgeClass:'mkt', badgeLabel:'MKT',
+          title: nm + ' ' + pr + ' ' + (s.up?'▲ +':'▼ ') + s.pct.toFixed(2) + '%',
+          source: 'Live market data', link: null, cat: 'mkt'
+        });
+      });
+      newsItems.forEach(function(itm) {
+        var soccer = SOCCER_SRC.includes(itm.source);
+        _allNewsItems.push({
+          badgeClass: soccer ? 'soccer' : itm.bias,
+          badgeLabel: soccer ? 'Soccer' : itm.source,
+          title: itm.title, source: itm.source, link: itm.link,
+          cat: soccer ? 'soccer' : itm.bias
+        });
+      });
+      shuffle(_allNewsItems);
+      _newsIdx = 0;
+      renderNewsSlide(0);
+      startProgress();
+      startNewsAutoplay();
+      renderPanelList(_currentCat);
+    }
+
+    function renderPanelList(cat) {
+      var list = document.getElementById('news-panel-list');
+      if (!list) return;
+      var items = cat === 'all' ? _allNewsItems : _allNewsItems.filter(function(i){ return i.cat === cat; });
+      if (!items.length) {
+        list.innerHTML = '<div style="padding:2rem 1.5rem;color:var(--muted);font-size:0.85rem;font-style:italic;">No headlines in this category.</div>';
+        return;
+      }
+      list.innerHTML = items.map(function(item) {
+        return '<a class="npl-item" href="' + (item.link||'#') + '" target="' + (item.link?'_blank':'_self') + '">' +
+          '<span class="news-badge ' + item.badgeClass + '">' + item.badgeLabel + '</span>' +
+          '<div><div class="npl-title">' + item.title + '</div>' +
+          '<div class="npl-meta">' + item.source + '</div></div>' +
+          '</a>';
+      }).join('');
+    }
+
+    document.getElementById('news-all-btn').addEventListener('click', function() {
+      document.getElementById('news-panel').classList.add('open');
+      document.getElementById('news-overlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+    function closeNewsPanel() {
+      document.getElementById('news-panel').classList.remove('open');
+      document.getElementById('news-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('news-panel-close').addEventListener('click', closeNewsPanel);
+    document.getElementById('news-overlay').addEventListener('click', closeNewsPanel);
+    document.querySelectorAll('.npt').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.npt').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        _currentCat = btn.dataset.cat;
+        renderPanelList(_currentCat);
+      });
+    });
+
+    // ── WELCOME SCREEN ──────────────────────────────────────────
+    const USER_COLORS = {
+      Alberto:  'linear-gradient(135deg,#E8750A,#C5630A)',
+      Mary:     'linear-gradient(135deg,#B07BA0,#8E5F82)',
+      Angel:    'linear-gradient(135deg,#EF4444,#B91C1C)',
+      Alejandro:'linear-gradient(135deg,#65A30D,#4D7C0F)',
+    };
+
+    function getCurrentUser() {
+      return localStorage.getItem('hcc_user') || null;
+    }
+
+    function applyUserPermissions(name) {
+      const portals = document.getElementById('admin-portals-section');
+      if (portals) portals.style.display = name === 'Alberto' ? '' : 'none';
+      const backup = document.getElementById('admin-backup-section');
+      if (backup) backup.style.display = name === 'Alberto' ? '' : 'none';
+      document.documentElement.setAttribute('data-user', name || '');
+      const hero = document.getElementById('hero-greeting');
+      if (hero && name) {
+        const saludo = name === 'Mary' ? 'Bienvenida' : 'Bienvenido';
+        hero.textContent = `${saludo}, ${name}`;
+      }
+    }
+
+    function selectUser(name) {
+      localStorage.setItem('hcc_user', name);
+      const greeting = document.getElementById('welcome-greeting');
+      const saludo = name === 'Mary' ? 'Bienvenida' : 'Bienvenido';
+      if (greeting) {
+        greeting.textContent = `${saludo} ${name}, a tu casa.`;
+        greeting.classList.add('show');
+      }
+      setTimeout(() => {
+        const ws = document.getElementById('welcome-screen');
+        ws.classList.add('hidden');
+        setTimeout(() => ws.style.display = 'none', 400);
+        updateUserBadge(name);
+        applyUserPermissions(name);
+        fetchAndBuildNews();
+      }, 1200);
+    }
+
+    function showWelcome() {
+      const ws = document.getElementById('welcome-screen');
+      ws.style.display = 'flex';
+      requestAnimationFrame(() => ws.classList.remove('hidden'));
+    }
+
+    function updateUserBadge(name) {
+      const badge = document.getElementById('user-badge');
+      if (!badge) return;
+      if (name) {
+        const initial = name === 'Alejandro' ? 'Al' : name[0];
+        const bg = USER_COLORS[name] || 'var(--navy)';
+        badge.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;">
+          <span style="width:18px;height:18px;border-radius:50%;background:${bg};display:inline-flex;align-items:center;justify-content:center;font-size:0.6rem;font-weight:700;color:#fff;">${initial}</span>
+          ${name}</span>`;
+      } else {
+        badge.textContent = 'Matamoros Home';
+      }
+    }
+
+    // Init welcome screen
+    (function() {
+      const user = getCurrentUser();
+      if (!user) {
+        // Show welcome on first visit — welcome screen already visible in HTML
+      } else {
+        document.getElementById('welcome-screen').style.display = 'none';
+        updateUserBadge(user);
+        applyUserPermissions(user);
+        fetchAndBuildNews();
+      }
+    })();
+
+    function fetchAndBuildNews() {
+      var user = getCurrentUser() || 'default';
+      fetch('http://192.168.1.200:8081/news?user=' + encodeURIComponent(user), { cache: 'no-cache' })
+        .then(function(r) { return r.json(); })
+        .then(function(data) { buildNewsCard(data.items || [], _stockItemsCache); })
+        .catch(function() {
+          buildNewsCard([
+            {source:'WSB-TV', bias:'local', title:'Kennesaw city council approves new community center plans', link:'#'},
+            {source:'AJC', bias:'local', title:'Cobb County property values rise for third consecutive year', link:'#'},
+            {source:'Reuters', bias:'center', title:'Federal Reserve holds interest rates steady', link:'#'},
+          ], _stockItemsCache);
+        });
+    }
+
+    async function fetchStocks() {
+      try {
+        var data = await (await fetch('http://192.168.1.200:8081/stocks', { cache: 'no-cache' })).json();
+        if (data.stocks && data.stocks.length) _stockItemsCache = data.stocks;
+      } catch(e) {}
+      fetchAndBuildNews();
+    }
+
+    fetchStocks();
+    setInterval(fetchStocks, 30 * 60 * 1000);
+
+    async function fetchBackups() {
+      try {
+        const d = await (await fetch('http://192.168.1.200:8081/backups', {cache:'no-cache'})).json();
+
+        // ZFS datasets
+        const ZFS_ICONS = { Photos:'Photos', Music:'Music', Media:'Media', Nextcloud:'Nextcloud', 'HA Backups':'Backups' };
+        const zfsEl = document.getElementById('zfs-datasets-rows');
+        if (zfsEl && d.zfs_datasets && d.zfs_datasets.length) {
+          zfsEl.innerHTML = d.zfs_datasets.map(disk => {
+            const pct   = disk.percent;
+            const color = pct > 85 ? '#F87171' : pct > 60 ? '#FBBF24' : '#4ADE80';
+            const icon  = ZFS_ICONS[disk.label] || '';
+            return `<div class="storage-row">
+              <div class="storage-label">${icon} ${disk.label}<span>${disk.used} / ${disk.total} GB</span></div>
+              <div class="storage-bar"><div class="storage-fill" style="width:${pct}%;background:${color}"></div></div>
+              <div class="storage-info">${pct}%</div>
+            </div>`;
+          }).join('');
+        } else if (zfsEl) {
+          zfsEl.innerHTML = '<div class="storage-row"><div class="storage-label" style="color:rgba(255,255,255,0.35);">No datasets found</div></div>';
+        }
+
+        // Restic status
+        const r = d.restic || {};
+        const badge = r.status === 'ok'
+          ? '<span class="backup-badge ok">✓ OK</span>'
+          : r.status === 'error'
+            ? '<span class="backup-badge error">✗ Failed</span>'
+            : '<span class="backup-badge none">Not configured</span>';
+        const resticEl = document.getElementById('restic-status-rows');
+        if (resticEl) {
+          resticEl.innerHTML =
+            `<div class="backup-kv"><span class="k">Status</span>${badge}</div>` +
+            `<div class="backup-kv"><span class="k">Last run</span><span>${r.last_run || '—'}</span></div>` +
+            `<div class="backup-kv"><span class="k">Added</span><span>${r.size_added || '—'}</span></div>` +
+            (r.duration ? `<div class="backup-kv"><span class="k">Duration</span><span>${r.duration}</span></div>` : '');
+        }
+        // Backrest card stats
+        const csBLast   = document.getElementById('cs-backrest-last');
+        const csBStatus = document.getElementById('cs-backrest-status');
+        if (csBLast)   csBLast.textContent = r.last_run || '—';
+        if (csBStatus) {
+          csBStatus.textContent = r.status === 'ok' ? '✓ OK' : r.status === 'error' ? '✗ Failed' : '—';
+          csBStatus.className = 'cs-val ' + (r.status === 'ok' ? 'green' : r.status === 'error' ? 'orange' : 'dim');
+        }
+      } catch {}
+    }
+
+    fetchBackups();
+    setInterval(fetchBackups, 5 * 60 * 1000);
+  </script>
+
+
+</body>
+</html>

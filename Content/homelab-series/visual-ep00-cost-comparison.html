@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cost Comparison</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #06060c;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  }
+
+  .card {
+    width: 1200px;
+    background: #0f0f1a;
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 24px;
+    padding: 64px 72px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -140px; right: -140px;
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .header-icon { font-size: 30px; }
+
+  .header-text h1 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+  }
+
+  .header-text p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 5px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 36px;
+  }
+
+  thead th {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    padding: 0 0 18px;
+    text-align: left;
+  }
+
+  thead th:nth-child(2),
+  thead th:nth-child(3) { text-align: right; }
+
+  tbody tr { border-top: 1px solid rgba(255,255,255,0.1); }
+
+  tbody td {
+    padding: 20px 0;
+    font-size: 17px;
+    color: #ffffff;
+  }
+
+  .service-cell {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .service-icon {
+    font-size: 24px;
+    width: 42px;
+    text-align: center;
+  }
+
+  .service-name { font-weight: 600; color: #ffffff; }
+
+  .service-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 3px;
+  }
+
+  .cloud-price {
+    text-align: right;
+    font-size: 17px;
+    font-weight: 700;
+    color: #f87171;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .self-price {
+    text-align: right;
+    font-size: 17px;
+    font-weight: 800;
+    color: #4ade80;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .total-row td {
+    padding-top: 26px;
+    border-top: 2px solid rgba(255,255,255,0.2) !important;
+  }
+
+  .total-label {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .total-cloud {
+    text-align: right;
+    font-size: 28px;
+    font-weight: 900;
+    color: #f87171;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .total-self {
+    text-align: right;
+    font-size: 28px;
+    font-weight: 900;
+    color: #4ade80;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .savings-banner {
+    background: linear-gradient(135deg, rgba(74,222,128,0.16) 0%, rgba(99,102,241,0.14) 100%);
+    border: 1px solid rgba(74,222,128,0.4);
+    border-radius: 14px;
+    padding: 26px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+
+  .savings-left h2 {
+    font-size: 38px;
+    font-weight: 900;
+    color: #4ade80;
+    letter-spacing: -2px;
+  }
+
+  .savings-left p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    margin-top: 5px;
+  }
+
+  .savings-right .payback {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    text-align: right;
+  }
+
+  .savings-right .payback-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 5px;
+    text-align: right;
+  }
+
+  .footnote {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footnote p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .author {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <span class="header-icon">🏠</span>
+    <div class="header-text">
+      <h1>Cloud subscriptions vs. home server</h1>
+      <p>Monthly recurring cost — same functionality</p>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Service</th>
+        <th>Cloud / mo</th>
+        <th>Self-hosted / mo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <div class="service-cell">
+            <span class="service-icon">📸</span>
+            <div>
+              <div class="service-name">Photo storage</div>
+              <div class="service-sub">Google Photos → Immich</div>
+            </div>
+          </div>
+        </td>
+        <td class="cloud-price">$10.00</td>
+        <td class="self-price">$0</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="service-cell">
+            <span class="service-icon">☁️</span>
+            <div>
+              <div class="service-name">Cloud storage (2 TB)</div>
+              <div class="service-sub">Google Drive → Nextcloud</div>
+            </div>
+          </div>
+        </td>
+        <td class="cloud-price">$10.00</td>
+        <td class="self-price">$0</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="service-cell">
+            <span class="service-icon">🎵</span>
+            <div>
+              <div class="service-name">Music streaming</div>
+              <div class="service-sub">Spotify → Navidrome + Music Assistant</div>
+            </div>
+          </div>
+        </td>
+        <td class="cloud-price">$10.00</td>
+        <td class="self-price">$0</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="service-cell">
+            <span class="service-icon">🎬</span>
+            <div>
+              <div class="service-name">Video streaming</div>
+              <div class="service-sub">Netflix → Jellyfin</div>
+            </div>
+          </div>
+        </td>
+        <td class="cloud-price">$16.00</td>
+        <td class="self-price">$0</td>
+      </tr>
+      <tr>
+        <td>
+          <div class="service-cell">
+            <span class="service-icon">🔐</span>
+            <div>
+              <div class="service-name">Password manager</div>
+              <div class="service-sub">1Password → Vaultwarden</div>
+            </div>
+          </div>
+        </td>
+        <td class="cloud-price">$3.00</td>
+        <td class="self-price">$0</td>
+      </tr>
+      <tr class="total-row">
+        <td><span class="total-label">Total / month</span></td>
+        <td class="total-cloud">$49</td>
+        <td class="total-self">~$5 *</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="savings-banner">
+    <div class="savings-left">
+      <h2>$528 saved per year</h2>
+      <p>after the first year — every year after that</p>
+    </div>
+    <div class="savings-right">
+      <div class="payback">Hardware pays off in &lt; 12 months</div>
+      <div class="payback-sub">~$450 one-time · ~$5/mo ongoing (electricity + backups)</div>
+    </div>
+  </div>
+
+  <div class="footnote">
+    <p>* electricity ~$3.50/mo + offsite backup ~$1.20/mo · all software is free and open source</p>
+    <span class="author">Alberto Matamoros</span>
+  </div>
+</div>
+</body>
+</html>

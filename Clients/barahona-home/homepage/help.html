@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Help & FAQ — Barahona Home System</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --orange:#E8750A; --navy:#1B2E5E; --bg:#F0F4FA; --card:#FFFFFF; --text:#1A1A2E; --muted:#6B7A99; --radius:14px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    header { background: var(--navy); padding: 0 2rem; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+    .back-link { color:rgba(255,255,255,0.7); text-decoration:none; font-size:0.85rem; display:flex; align-items:center; gap:6px; }
+    .back-link:hover { color:#fff; }
+    .header-title { color:#fff; font-size:1rem; font-weight:700; }
+    .support-btn { background:var(--orange); color:#fff; text-decoration:none; padding:7px 16px; border-radius:7px; font-size:0.8rem; font-weight:600; }
+    .hero { background:linear-gradient(135deg,var(--navy) 0%,#233978 100%); padding:48px 2rem; text-align:center; }
+    .hero h1 { color:#fff; font-size:2rem; font-weight:800; margin-bottom:8px; }
+    .hero p  { color:rgba(255,255,255,0.6); font-size:1rem; }
+    .search-wrap { max-width:500px; margin:24px auto 0; }
+    .search-wrap input { width:100%; padding:12px 18px; border-radius:30px; border:none; font-size:0.95rem; outline:none; }
+    main { max-width:960px; margin:0 auto; padding:2.5rem 1.5rem 4rem; }
+    .quick-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem; margin-bottom:3rem; }
+    .quick-card { background:var(--card); border-radius:var(--radius); padding:1.5rem 1rem; text-align:center; text-decoration:none; box-shadow:0 2px 12px rgba(27,46,94,0.08); border:1px solid rgba(27,46,94,0.06); transition:transform 0.15s; }
+    .quick-card:hover { transform:translateY(-2px); }
+    .quick-card .icon { font-size:2rem; margin-bottom:8px; }
+    .quick-card .label { font-size:0.85rem; font-weight:700; color:var(--text); }
+    .quick-card .sub   { font-size:0.75rem; color:var(--muted); margin-top:3px; }
+    .section-title { font-size:1.3rem; font-weight:800; color:var(--navy); margin-bottom:1.2rem; padding-bottom:8px; border-bottom:2px solid var(--orange); display:inline-block; }
+    .section { margin-bottom:3rem; }
+    details { background:var(--card); border-radius:10px; margin-bottom:10px; box-shadow:0 2px 10px rgba(27,46,94,0.06); overflow:hidden; }
+    summary { padding:1rem 1.25rem; font-weight:600; font-size:0.92rem; color:var(--text); cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; }
+    summary::after { content:'+'; color:var(--orange); font-size:1.2rem; font-weight:300; }
+    details[open] summary::after { content:'−'; }
+    .answer { padding:0 1.25rem 1.25rem; font-size:0.88rem; color:var(--muted); line-height:1.7; }
+    .answer ol, .answer ul { padding-left:1.4rem; margin-top:6px; }
+    .answer li { margin-bottom:4px; }
+    .answer strong { color:var(--text); }
+    .answer a { color:var(--orange); }
+    .contact-card { background:var(--navy); border-radius:var(--radius); padding:2rem; text-align:center; color:#fff; margin-top:2rem; }
+    .contact-card h3 { font-size:1.3rem; margin-bottom:8px; }
+    .contact-card p  { color:rgba(255,255,255,0.65); margin-bottom:20px; font-size:0.9rem; }
+    .contact-card a  { background:var(--orange); color:#fff; text-decoration:none; padding:12px 28px; border-radius:8px; font-weight:700; display:inline-block; margin:6px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="index.html">← Home</a>
+  <div class="header-title">Help & FAQ</div>
+  <a class="support-btn" href="tel:+17868479619">Call Support</a>
+</header>
+
+<div class="hero">
+  <h1>How can we help?</h1>
+  <p>Guides, troubleshooting, and answers for your Barahona Home System</p>
+  <div class="search-wrap">
+    <input type="text" id="search" placeholder="Search questions…" oninput="filterFAQ(this.value)" />
+  </div>
+</div>
+
+<main>
+
+  <div class="quick-grid" style="margin-top:0;">
+    <a class="quick-card" href="#remote-access"><div class="icon">🔒</div><div class="label">Remote Access</div><div class="sub">Access from outside</div></a>
+    <a class="quick-card" href="#home-assistant"><div class="icon">🏠</div><div class="label">Home Assistant</div><div class="sub">Smart home controls</div></a>
+    <a class="quick-card" href="#nextcloud"><div class="icon">☁️</div><div class="label">Nextcloud</div><div class="sub">Files & photos</div></a>
+    <a class="quick-card" href="#passwords"><div class="icon">🔐</div><div class="label">Passwords</div><div class="sub">Vaultwarden</div></a>
+    <a class="quick-card" href="#troubleshooting"><div class="icon">🛠️</div><div class="label">Troubleshooting</div><div class="sub">Something not working?</div></a>
+  </div>
+
+  <div class="section" id="remote-access">
+    <div class="section-title">🔒 Remote Access (VPN)</div>
+    <details open>
+      <summary>How do I access my home system from outside?</summary>
+      <div class="answer">
+        <ol>
+          <li>Open the <strong>WireGuard app</strong> on your phone or computer</li>
+          <li>Tap your connection to toggle it <strong>ON</strong></li>
+          <li>Once connected, open your browser and go to <a href="http://barahona.home">barahona.home</a> — everything works as if you were home</li>
+          <li>When you're done, toggle WireGuard <strong>OFF</strong> to return to normal internet</li>
+        </ol>
+      </div>
+    </details>
+    <details>
+      <summary>How do I install WireGuard on a new device?</summary>
+      <div class="answer">
+        <ol>
+          <li>Download <strong>WireGuard</strong> from the App Store (iPhone/iPad) or Google Play (Android)</li>
+          <li>Contact your installer at <strong>(786) 847-9619</strong> — they will generate a QR code for your device</li>
+          <li>In the WireGuard app, tap <strong>+</strong> → <strong>Scan QR Code</strong></li>
+          <li>Name your connection (e.g. "Barahona Home") and save</li>
+        </ol>
+      </div>
+    </details>
+    <details>
+      <summary>WireGuard is connected but I can't reach the dashboard</summary>
+      <div class="answer">
+        <ul>
+          <li>Make sure you're connected to WireGuard (toggle is blue/green)</li>
+          <li>Try opening <a href="http://barahona.home">http://barahona.home</a> — use http, not https</li>
+          <li>If that doesn't work, try <a href="http://10.8.0.1">http://10.8.0.1</a></li>
+          <li>Still not working? Contact support at (786) 847-9619</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <div class="section" id="home-assistant">
+    <div class="section-title">🏠 Home Assistant</div>
+    <details>
+      <summary>How do I control my lights?</summary>
+      <div class="answer">
+        <ol>
+          <li>Open <strong>Home Assistant</strong> from your dashboard</li>
+          <li>Your rooms and devices appear on the main screen</li>
+          <li>Tap any light to turn it on or off — tap and hold to adjust brightness or color (Philips Hue)</li>
+          <li>Lutron switches also appear here and sync automatically with your physical switches</li>
+        </ol>
+      </div>
+    </details>
+    <details>
+      <summary>How do I see my Ring cameras?</summary>
+      <div class="answer">
+        <ol>
+          <li>Open <strong>Home Assistant</strong> from your dashboard</li>
+          <li>Go to <strong>Cameras</strong> or your security dashboard</li>
+          <li>Your Ring cameras stream live directly through your private server — no Ring cloud needed</li>
+        </ol>
+      </div>
+    </details>
+    <details>
+      <summary>How do I create an automation (e.g. lights on at sunset)?</summary>
+      <div class="answer">
+        For custom automations, contact your installer at <strong>(786) 847-9619</strong>. They can set up schedules, scenes, and automations tailored to your home remotely.
+      </div>
+    </details>
+    <details>
+      <summary>The Home Assistant app says "Cannot connect"</summary>
+      <div class="answer">
+        <ul>
+          <li><strong>At home:</strong> Make sure you're connected to your home WiFi</li>
+          <li><strong>Away from home:</strong> Enable WireGuard VPN first, then try again</li>
+          <li>Try accessing via browser at <a href="http://barahona.home:8123">barahona.home:8123</a></li>
+          <li>If still not working, contact support</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <div class="section" id="nextcloud">
+    <div class="section-title">☁️ Nextcloud — Files & Photos</div>
+    <details>
+      <summary>How do I upload photos to my private gallery?</summary>
+      <div class="answer">
+        <ol>
+          <li>Open <strong>Nextcloud</strong> from your dashboard → click <strong>Memories</strong></li>
+          <li>Click the <strong>Upload</strong> button to add photos from your computer</li>
+          <li>On your phone, download the <strong>Nextcloud</strong> app and enable <strong>Auto Upload</strong> to sync photos automatically</li>
+        </ol>
+      </div>
+    </details>
+    <details>
+      <summary>How do I access my files on my phone?</summary>
+      <div class="answer">
+        <ol>
+          <li>Download the <strong>Nextcloud</strong> app (App Store or Google Play)</li>
+          <li>Server address: <strong>http://barahona.home</strong> (connect to home WiFi or VPN first)</li>
+          <li>Username: <strong>luis</strong> — Password: your Nextcloud password</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <div class="section" id="passwords">
+    <div class="section-title">🔐 Passwords (Vaultwarden)</div>
+    <details>
+      <summary>How do I use the password manager?</summary>
+      <div class="answer">
+        <ol>
+          <li>Open <strong>Passwords</strong> from your dashboard</li>
+          <li>Log in with your account credentials</li>
+          <li>Add passwords for your home services — Cobb EMC, Xfinity, SouthStar, Cobb County Water, Republic</li>
+          <li>Install the <strong>Bitwarden</strong> browser extension to auto-fill passwords on websites</li>
+        </ol>
+      </div>
+    </details>
+    <details>
+      <summary>How do I set up auto-fill on my iPhone?</summary>
+      <div class="answer">
+        <ol>
+          <li>Download <strong>Bitwarden</strong> from the App Store (free)</li>
+          <li>Log in using your Vaultwarden server address: <strong>https://vault.barahona.home</strong></li>
+          <li>Go to iPhone <strong>Settings → Passwords → Password Options</strong></li>
+          <li>Enable <strong>Bitwarden</strong> as your AutoFill provider</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <div class="section" id="troubleshooting">
+    <div class="section-title">🛠️ Troubleshooting</div>
+    <details>
+      <summary>The dashboard (barahona.home) won't load</summary>
+      <div class="answer">
+        <ul>
+          <li><strong>At home:</strong> Make sure your device is on your home WiFi (not mobile data)</li>
+          <li>Try typing the full address: <strong>http://barahona.home</strong> (not https)</li>
+          <li>Restart your device and try again</li>
+          <li>If nothing works, contact support — remote fix is usually fast</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>A service shows "Offline" on the dashboard</summary>
+      <div class="answer">
+        This usually means the service restarted or needs attention. Contact your installer at <strong>(786) 847-9619</strong> — most issues can be fixed remotely in minutes without a visit.
+      </div>
+    </details>
+    <details>
+      <summary>I forgot my password for Home Assistant or Nextcloud</summary>
+      <div class="answer">
+        Contact your installer at <strong>(786) 847-9619</strong> or email <strong>alberto.matamoros@cobblights.pro</strong>. They can reset your password remotely.
+      </div>
+    </details>
+  </div>
+
+  <div class="contact-card">
+    <h3>Still need help?</h3>
+    <p>Your installer provides remote support via VPN — most issues are fixed in minutes without a visit.</p>
+    <a href="tel:+17868479619">📞 (786) 847-9619</a>
+    <a href="mailto:alberto.matamoros@cobblights.pro">✉️ Email Support</a>
+  </div>
+
+</main>
+
+<script>
+function filterFAQ(query) {
+  const q = query.toLowerCase();
+  document.querySelectorAll('details').forEach(d => {
+    d.style.display = d.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "[CLIENT_NAME] Home Control",
+  "short_name": "Home",
+  "description": "Smart home control panel",
+  "start_url": "/control.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0A0F1E",
+  "theme_color": "#0A0F1E",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230A0F1E'/><text y='.9em' font-size='80' x='10'>\ud83c\udfe0</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

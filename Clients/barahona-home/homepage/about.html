@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>About — Home Command Center</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --orange:#E8750A; --navy:#1B2E5E; --navy2:#233978; --bg:#F8F9FC; }
+
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1A1A2E; background: var(--bg); }
+
+  /* HEADER */
+  header { background: var(--navy); padding: 0 2rem; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+  .back { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.85rem; }
+  .back:hover { color: #fff; }
+  .header-logo { display: flex; align-items: center; gap: 10px; }
+  .header-logo img { width: 36px; height: 36px; object-fit: contain; }
+  .header-logo span { color: rgba(255,255,255,0.6); font-size: 0.8rem; }
+
+  /* HERO */
+  .hero {
+    min-height: 92vh;
+    background: linear-gradient(160deg, #0A1628 0%, #1B2E5E 50%, #0D1B34 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 80px 2rem; text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(232,117,10,0.07) 0%, transparent 70%);
+  }
+  .hero-inner { max-width: 800px; position: relative; z-index: 1; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.6); font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 16px;
+    border-radius: 30px; margin-bottom: 36px;
+  }
+  .eyebrow span { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); display: inline-block; }
+  .hero h1 { font-size: clamp(2.8rem, 6vw, 5rem); font-weight: 800; color: #fff; line-height: 1.05; letter-spacing: -0.02em; margin-bottom: 28px; }
+  .hero h1 em { font-style: normal; color: var(--orange); }
+  .hero-sub { font-size: 1.15rem; color: rgba(255,255,255,0.55); line-height: 1.7; max-width: 560px; margin: 0 auto 52px; }
+  .hero-cta { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 64px; }
+  .btn-primary { background: var(--orange); color: #fff; padding: 16px 36px; border-radius: 50px; font-weight: 700; font-size: 0.95rem; text-decoration: none; box-shadow: 0 8px 24px rgba(232,117,10,0.35); transition: transform 0.2s; }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-ghost { border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); padding: 16px 36px; border-radius: 50px; font-weight: 600; font-size: 0.95rem; text-decoration: none; }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.5); color: #fff; }
+
+  /* SYSTEM PREVIEW */
+  .hero-preview { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 24px; max-width: 680px; margin: 0 auto; backdrop-filter: blur(10px); }
+  .preview-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; }
+  .preview-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .preview-dot:nth-child(1) { background: #FF5F57; }
+  .preview-dot:nth-child(2) { background: #FFBD2E; }
+  .preview-dot:nth-child(3) { background: #28CA42; }
+  .preview-title { color: rgba(255,255,255,0.3); font-size: 0.72rem; margin-left: 8px; }
+  .preview-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .preview-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px 12px; text-align: center; }
+  .preview-card .picon { font-size: 1.4rem; margin-bottom: 6px; }
+  .preview-card .pname { font-size: 0.65rem; font-weight: 600; color: rgba(255,255,255,0.6); }
+  .preview-card .pval { font-size: 0.72rem; color: rgba(255,255,255,0.9); font-weight: 700; margin-top: 3px; }
+  .weather-card { grid-column: span 2; text-align: left !important; display: flex !important; align-items: center; gap: 14px; padding: 16px !important; }
+  .weather-temp { font-size: 2rem; font-weight: 800; color: #fff; }
+  .weather-meta { font-size: 0.7rem; color: rgba(255,255,255,0.5); line-height: 1.6; }
+  .preview-contacts { display: flex; flex-direction: column; gap: 6px; grid-column: span 2; }
+  .contact-row { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; }
+  .contact-row .cname { font-size: 0.68rem; color: rgba(255,255,255,0.8); font-weight: 600; }
+  .contact-row .crole { font-size: 0.6rem; color: rgba(255,255,255,0.35); }
+  .contact-row .cphone { font-size: 0.62rem; color: var(--orange); font-weight: 600; }
+
+  /* SHARED SECTIONS */
+  .section { padding: 100px 2rem; }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+  .sec-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); margin-bottom: 12px; }
+  .sec-title { font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; color: var(--navy); line-height: 1.1; margin-bottom: 20px; }
+  .sec-sub { font-size: 1rem; color: #6B7A99; line-height: 1.7; max-width: 560px; margin-bottom: 60px; }
+
+  /* MOMENTS */
+  .moments { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+  .moment { border-radius: 20px; overflow: hidden; }
+  .moment-top { background: var(--navy); padding: 32px; display: flex; align-items: flex-start; gap: 16px; min-height: 160px; }
+  .moment-emoji { font-size: 2.4rem; flex-shrink: 0; }
+  .moment-top h3 { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 8px; line-height: 1.3; }
+  .moment-top p { font-size: 0.85rem; color: rgba(255,255,255,0.55); line-height: 1.6; }
+  .moment-bottom { background: #F0F4FA; padding: 20px 32px; font-size: 0.82rem; color: #6B7A99; font-style: italic; line-height: 1.6; border-top: 2px solid rgba(232,117,10,0.15); }
+  .moment-bottom strong { color: var(--navy); font-style: normal; }
+
+  /* DESIGNED FOR */
+  .designed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  @media (max-width: 768px) { .designed-grid { grid-template-columns: 1fr; } }
+  .designed-points { display: flex; flex-direction: column; gap: 24px; margin-top: 40px; }
+  .dp { display: flex; gap: 16px; }
+  .dp-num { width: 36px; height: 36px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 0.85rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .dp-text h4 { font-size: 0.95rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .dp-text p { font-size: 0.85rem; color: #6B7A99; line-height: 1.6; }
+  .designed-visual { background: var(--navy); border-radius: 24px; padding: 40px; box-shadow: 0 24px 64px rgba(27,46,94,0.2); }
+  .dv-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 24px; }
+  .dv-items { display: flex; flex-direction: column; gap: 12px; }
+  .dv-item { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+  .dv-icon { font-size: 1.3rem; }
+  .dv-name { font-size: 0.88rem; font-weight: 700; color: #fff; }
+  .dv-sub { font-size: 0.7rem; color: rgba(255,255,255,0.35); margin-top: 2px; }
+  .dv-badge { margin-left: auto; background: rgba(232,117,10,0.15); border: 1px solid rgba(232,117,10,0.3); color: var(--orange); font-size: 0.6rem; font-weight: 700; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+
+  /* POSITIONING */
+  .pos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; border-radius: 20px; overflow: hidden; margin-top: 48px; }
+  .pos-col { padding: 36px 28px; text-align: center; }
+  .pos-col.left, .pos-col.right { background: #F0F4FA; }
+  .pos-col.mid { background: var(--navy); }
+  .pos-col h4 { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+  .pos-col.left h4, .pos-col.right h4 { color: #9CA3AF; }
+  .pos-col.mid h4 { color: var(--orange); }
+  .pos-name { font-size: 1.1rem; font-weight: 800; margin-bottom: 16px; }
+  .pos-col.left .pos-name, .pos-col.right .pos-name { color: #6B7A99; }
+  .pos-col.mid .pos-name { color: #fff; }
+  .pos-desc { font-size: 0.82rem; line-height: 1.65; }
+  .pos-col.left .pos-desc, .pos-col.right .pos-desc { color: #9CA3AF; }
+  .pos-col.mid .pos-desc { color: rgba(255,255,255,0.6); }
+  .pos-price { font-size: 0.75rem; font-weight: 700; margin-top: 20px; padding-top: 16px; }
+  .pos-col.left .pos-price, .pos-col.right .pos-price { color: #9CA3AF; border-top: 1px solid rgba(0,0,0,0.06); }
+  .pos-col.mid .pos-price { color: var(--orange); border-top: 1px solid rgba(255,255,255,0.1); }
+  @media (max-width: 600px) { .pos-grid { grid-template-columns: 1fr; } }
+
+  /* INSTALLER CARD */
+  .inst-card { background: var(--navy); border-radius: 24px; padding: 56px 48px; margin-top: 40px; position: relative; overflow: hidden; text-align: center; }
+  .inst-card::before { content: ''; position: absolute; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(232,117,10,0.08) 0%, transparent 70%); top: -150px; right: -100px; }
+  .inst-card h3 { font-size: 1.6rem; font-weight: 800; color: #fff; margin-bottom: 16px; line-height: 1.2; }
+  .inst-card p { font-size: 1rem; color: rgba(255,255,255,0.6); line-height: 1.75; max-width: 580px; margin: 0 auto 36px; }
+  .inst-facts { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; }
+  .inst-fact .num { font-size: 2rem; font-weight: 800; color: var(--orange); }
+  .inst-fact .lbl { font-size: 0.72rem; color: rgba(255,255,255,0.35); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* SHARE */
+  .share-section { background: #F0F4FA; padding: 50px 2rem; text-align: center; }
+  .share-section h3 { font-size: 1.6rem; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+  .share-section p { color: #6B7A99; font-size: 0.88rem; margin-bottom: 22px; }
+  .share-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .share-btn { color: #fff; text-decoration: none; padding: 12px; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+
+  /* CTA FOOTER */
+  .cta-footer { background: #0A1628; padding: 100px 2rem; text-align: center; }
+  .cta-footer h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; color: #fff; margin-bottom: 16px; line-height: 1.1; }
+  .cta-footer h2 span { color: var(--orange); }
+  .cta-footer p { font-size: 1.05rem; color: rgba(255,255,255,0.5); max-width: 520px; margin: 0 auto 48px; line-height: 1.65; }
+  .cta-btns { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
+  .cta-sub { font-size: 0.8rem; color: rgba(255,255,255,0.2); }
+  .cta-sub a { color: rgba(255,255,255,0.35); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="index.html">← Back to Dashboard</a>
+  <div class="header-logo">
+    <img src="../../../Clients/gupta-home/v6.jpg" alt="Electrical Masters" onerror="this.style.display='none'" />
+    <span>Electrical Masters</span>
+  </div>
+</header>
+
+<!-- ══ HERO ══════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow"><span></span> Home Command Center &nbsp;·&nbsp; Electrical Masters</div>
+    <h1>Designed for<br><em>Your Home.</em></h1>
+    <p class="hero-sub">A private smart home system built around your family — installed by a professional, supported remotely, owned by you. Not a subscription. Not DIY. Yours.</p>
+    <div class="hero-cta">
+      <a class="btn-primary" href="https://cobblights.pro/onboarding">Start the conversation →</a>
+      <a class="btn-ghost" href="tel:+17868479619">📞 (786) 847-9619</a>
+    </div>
+
+    <!-- SYSTEM PREVIEW — generic name, no real client exposed -->
+    <div class="hero-preview">
+      <div class="preview-bar">
+        <div class="preview-dot"></div><div class="preview-dot"></div><div class="preview-dot"></div>
+        <div class="preview-title">Your Home System — Home Command Center</div>
+      </div>
+      <div class="preview-cards">
+        <div class="preview-card weather-card">
+          <div style="font-size:2rem;">⛅</div>
+          <div>
+            <div class="weather-temp">74°F</div>
+            <div class="weather-meta">Partly Cloudy<br>↓ 62° · ↑ 79° · 🌧 15%</div>
+          </div>
+        </div>
+        <div class="preview-contacts">
+          <div class="contact-row"><div><div class="cname">Dr. Sarah Johnson</div><div class="crole">Pediatrician</div></div><div class="cphone">📞 tap</div></div>
+          <div class="contact-row"><div><div class="cname">Maria G.</div><div class="crole">Babysitter</div></div><div class="cphone">📞 tap</div></div>
+        </div>
+        <div class="preview-card"><div class="picon">💡</div><div class="pname">Lights</div><div class="pval">On · 70%</div></div>
+        <div class="preview-card"><div class="picon">🌡️</div><div class="pname">Climate</div><div class="pval">72°F</div></div>
+        <div class="preview-card"><div class="picon">🔐</div><div class="pname">Vault</div><div class="pval">Secured</div></div>
+        <div class="preview-card"><div class="picon">📡</div><div class="pname">VPN</div><div class="pval">Active</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ THE EXPERIENCE ════════════════════════════════ -->
+<div class="section" style="background:#fff;">
+  <div class="section-inner">
+    <p class="sec-eyebrow">The Experience</p>
+    <h2 class="sec-title">Your family's day,<br>without the friction.</h2>
+    <p class="sec-sub">We don't sell a product. We design a system around how your family actually lives — then install it, support it, and make it better over time.</p>
+    <div class="moments">
+      <div class="moment">
+        <div class="moment-top"><div class="moment-emoji">🌅</div><div><h3>6:47am — School morning</h3><p>Lights come on gradually. The dashboard shows today's weather, family calendar, and a reminder that soccer practice was moved to 4pm.</p></div></div>
+        <div class="moment-bottom">"We don't check four different apps anymore. Everything is just <strong>there</strong>."</div>
+      </div>
+      <div class="moment">
+        <div class="moment-top"><div class="moment-emoji">🏥</div><div><h3>2:30pm — Kid gets hurt</h3><p>Open the dashboard. Pediatrician's number is right there. One tap to call — no searching through contacts during a stressful moment.</p></div></div>
+        <div class="moment-bottom">"During the stressful moments, your system should <strong>reduce friction</strong>, not add it."</div>
+      </div>
+      <div class="moment">
+        <div class="moment-top"><div class="moment-emoji">✈️</div><div><h3>9pm — Traveling for work</h3><p>VPN connects in one tap. Check cameras. Verify thermostat. See that your partner added "milk" to the grocery list. Home feels one screen away.</p></div></div>
+        <div class="moment-bottom">"My home feels <strong>within reach</strong> wherever I am."</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DESIGNED FOR YOU ══════════════════════════════ -->
+<div class="section">
+  <div class="section-inner">
+    <div class="designed-grid">
+      <div>
+        <p class="sec-eyebrow">Built Around You</p>
+        <h2 class="sec-title">Every system is different.<br>Because every home is.</h2>
+        <p class="sec-sub">Before we install anything, we interview you about how your family lives. The system we build reflects your home — your services, your contacts, your routines.</p>
+        <div class="designed-points">
+          <div class="dp"><div class="dp-num">1</div><div class="dp-text"><h4>We map your home</h4><p>Your providers, your family contacts, your smart devices — all integrated before installation day.</p></div></div>
+          <div class="dp"><div class="dp-num">2</div><div class="dp-text"><h4>We install in one day</h4><p>Professional on-site installation. Your system is live before we leave.</p></div></div>
+          <div class="dp"><div class="dp-num">3</div><div class="dp-text"><h4>We support it remotely, forever</h4><p>Via your private VPN, we can diagnose and fix most issues without a visit. Your installer knows your system because we built it.</p></div></div>
+        </div>
+      </div>
+      <div class="designed-visual">
+        <div class="dv-label">Your system includes</div>
+        <div class="dv-items">
+          <div class="dv-item"><div class="dv-icon">🏠</div><div><div class="dv-name">Home Assistant</div><div class="dv-sub">Smart home automation</div></div><div class="dv-badge">Included</div></div>
+          <div class="dv-item"><div class="dv-icon">☁️</div><div><div class="dv-name">Private Cloud</div><div class="dv-sub">916 GB · files & photos</div></div><div class="dv-badge">Included</div></div>
+          <div class="dv-item"><div class="dv-icon">📋</div><div><div class="dv-name">Key Contacts</div><div class="dv-sub">Doctor, babysitter, neighbors</div></div><div class="dv-badge">Included</div></div>
+          <div class="dv-item"><div class="dv-icon">🔐</div><div><div class="dv-name">Password Manager</div><div class="dv-sub">Private, not cloud-based</div></div><div class="dv-badge">Included</div></div>
+          <div class="dv-item"><div class="dv-icon">🌐</div><div><div class="dv-name">Private VPN</div><div class="dv-sub">Secure remote access</div></div><div class="dv-badge">Included</div></div>
+          <div class="dv-item"><div class="dv-icon">🔗</div><div><div class="dv-name">Home Services Hub</div><div class="dv-sub">All your bills, one dashboard</div></div><div class="dv-badge">Included</div></div>
+          <div class="dv-item"><div class="dv-icon">🛡️</div><div><div class="dv-name">Ad Blocker</div><div class="dv-sub">Network-wide protection</div></div><div class="dv-badge">Included</div></div>
+          <div class="dv-item"><div class="dv-icon">🛒</div><div><div class="dv-name">Family Lists & Calendar</div><div class="dv-sub">Shared, synced, private</div></div><div class="dv-badge">Included</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ POSITIONING ═══════════════════════════════════ -->
+<div class="section" style="background:#fff;">
+  <div class="section-inner" style="text-align:center;">
+    <p class="sec-eyebrow">Where we fit</p>
+    <h2 class="sec-title" style="margin-bottom:16px;">Professional. Without the enterprise price.</h2>
+    <p class="sec-sub" style="margin:0 auto 0;">There's a gap between systems that require a $50,000 integrator and platforms that require you to be your own IT department.</p>
+    <div class="pos-grid">
+      <div class="pos-col left"><h4>Enterprise</h4><div class="pos-name">Control4 / Crestron</div><div class="pos-desc">Professional installation. Locked ecosystem. Ongoing dealer fees. Designed for estates, not families.</div><div class="pos-price">$20,000–$100,000+</div></div>
+      <div class="pos-col mid"><h4>Just right</h4><div class="pos-name">Home Command Center</div><div class="pos-desc">Professional installation. Open ecosystem. Remote support included. Designed for families who value privacy.</div><div class="pos-price">One-time · $0/month</div></div>
+      <div class="pos-col right"><h4>DIY</h4><div class="pos-name">Umbrel / Home Assistant</div><div class="pos-desc">No installation help. You build it, maintain it, fix it. Not for most families.</div><div class="pos-price">Hardware only · Your time</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ INSTALLER ══════════════════════════════════════ -->
+<div class="section">
+  <div class="section-inner" style="text-align:center;">
+    <p class="sec-eyebrow">Why it matters who installs it</p>
+    <h2 class="sec-title" style="margin-bottom:0;">Your installer knows<br>your home. Permanently.</h2>
+    <div class="inst-card">
+      <h3>Remote support via your private VPN.<br>We fix most issues without a visit.</h3>
+      <p>Because we built your system, we understand it completely. When something needs attention, we connect via your private VPN and resolve it. No waiting. No service call fees. Just fast support from the person who knows your setup.</p>
+      <div class="inst-facts">
+        <div class="inst-fact"><div class="num">1 day</div><div class="lbl">Installation</div></div>
+        <div class="inst-fact"><div class="num">Remote</div><div class="lbl">Support access</div></div>
+        <div class="inst-fact"><div class="num">$0/mo</div><div class="lbl">Ongoing fees</div></div>
+        <div class="inst-fact"><div class="num">Forever</div><div class="lbl">Yours</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SHARE ══════════════════════════════════════════ -->
+<div class="share-section">
+  <h3>Your friends deserve this too ✨</h3>
+  <p>Share the idea — they'll thank you later</p>
+  <div class="share-btns">
+    <a class="share-btn" style="background:#25D366" href="https://wa.me/?text=I%20have%20my%20own%20private%20smart%20home%20system%20%E2%80%94%20no%20Google%2C%20no%20Amazon%2C%20no%20monthly%20fees.%20Check%20it%20out%3A%20https%3A%2F%2Fcobblights.pro%2Fhome-command-center" target="_blank">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.558 4.118 1.528 5.845L.057 23.5l5.818-1.525A11.946 11.946 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.885 0-3.65-.516-5.16-1.41l-.37-.22-3.45.904.921-3.36-.24-.384A9.961 9.961 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+    </a>
+    <a class="share-btn" style="background:#1877F2" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcobblights.pro%2Fhome-command-center" target="_blank">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    </a>
+    <button onclick="navigator.clipboard.writeText('https://cobblights.pro/home-command-center').then(()=>{this.style.background='#2E9C50';setTimeout(()=>this.style.background='#1B2E5E',2000)})" class="share-btn" style="background:#1B2E5E;border:none;cursor:pointer;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ══ CTA ════════════════════════════════════════════ -->
+<div class="cta-footer">
+  <h2>Let's design<br><span>your home.</span></h2>
+  <p>We serve Greater Atlanta, Cobb County, Sandy Springs and surrounding areas. Every installation starts with a conversation about your family and your home.</p>
+  <div class="cta-btns">
+    <a class="btn-primary" href="https://cobblights.pro/onboarding">Start the conversation →</a>
+    <a class="btn-ghost" href="tel:+17868479619">📞 (786) 847-9619</a>
+  </div>
+  <p class="cta-sub">alberto.matamoros@cobblights.pro · <a href="https://cobblights.pro">cobblights.pro</a></p>
+</div>
+
+</body>
+</html>

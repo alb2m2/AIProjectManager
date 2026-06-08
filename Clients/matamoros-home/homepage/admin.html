@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitor — Matamoros Home</title>
+<style>
+:root{
+  --bg:#F0F4FA;--card:#FFFFFF;--surface:#F4F7FB;--border:rgba(27,46,94,0.10);
+  --text:#1A1A2E;--muted:#6B7A99;--green:#2E9C50;--red:#DC2626;
+  --yellow:#B45309;--orange:#E8750A;--blue:#2563EB;--radius:12px;
+  --shadow:0 2px 10px rgba(27,46,94,0.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+
+/* Topbar */
+.topbar{
+  background:var(--card);border-bottom:1px solid var(--border);
+  box-shadow:0 1px 4px rgba(27,46,94,0.06);
+  padding:0 1.5rem;height:52px;display:flex;align-items:center;gap:1rem;
+  position:sticky;top:0;z-index:50;
+}
+.tb-brand{font-weight:700;font-size:0.95rem;display:flex;align-items:center;gap:0.5rem;color:var(--text);}
+.tb-brand::before{content:'◈';color:var(--orange);font-size:1.1rem;}
+.tb-status{
+  font-size:0.72rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+  padding:3px 10px;border-radius:99px;display:flex;align-items:center;gap:5px;
+  background:rgba(46,156,80,0.10);color:var(--green);border:1px solid rgba(46,156,80,0.22);
+}
+.tb-status.warn{background:rgba(180,83,9,0.08);color:var(--yellow);border-color:rgba(180,83,9,0.2);}
+.tb-status.err {background:rgba(220,38,38,0.08);color:var(--red);  border-color:rgba(220,38,38,0.2);}
+.tb-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+.tb-meta{font-size:0.68rem;color:var(--muted);margin-left:auto;}
+.tb-nav a{
+  font-size:0.72rem;font-weight:600;padding:5px 12px;border-radius:6px;
+  border:1px solid var(--border);color:var(--muted);margin-left:0.4rem;transition:color 0.15s,border-color 0.15s;
+}
+.tb-nav a:hover{color:var(--text);border-color:var(--orange);}
+.tb-nav a.cur{color:var(--orange);border-color:var(--orange);}
+
+/* Page */
+.page{max-width:1440px;margin:0 auto;padding:1.5rem 1.25rem 3rem;}
+
+/* Group header */
+.gh{display:flex;align-items:center;gap:0.6rem;margin:2rem 0 0.85rem;}
+.gh-label{font-size:0.62rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap;}
+.gh-line{flex:1;height:1px;background:var(--border);}
+.gh-count{font-size:0.65rem;font-weight:700;color:var(--muted);}
+.gh-count.all-ok{color:var(--green);}
+.gh-count.partial{color:var(--yellow);}
+.gh-count.all-down{color:var(--red);}
+
+/* Service grid */
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0.85rem;}
+
+/* Service card */
+.sc{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;border-left:3px solid var(--green);
+  box-shadow:var(--shadow);display:flex;flex-direction:column;
+  transition:box-shadow 0.2s,transform 0.15s;
+}
+.sc:hover{box-shadow:0 4px 20px rgba(27,46,94,0.13);transform:translateY(-2px);}
+.sc.down{border-left-color:var(--red);}
+.sc.unknown{border-left-color:rgba(27,46,94,0.2);}
+
+/* Card header */
+.sc-header{display:flex;align-items:flex-start;gap:12px;padding:1rem 1rem 0.75rem;}
+.sc-icon{
+  width:44px;height:44px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;background:var(--surface);
+}
+.sc-icon img{width:26px;height:26px;object-fit:contain;border-radius:3px;}
+.sc-icon svg{width:26px;height:26px;}
+.sc-meta{flex:1;}
+.sc-name{font-size:0.92rem;font-weight:700;color:var(--text);}
+.sc-sub{font-size:0.68rem;color:var(--muted);margin-top:2px;}
+.sc-status-wrap{display:flex;align-items:center;gap:5px;margin-left:auto;padding-top:2px;flex-shrink:0;}
+.sc-dot{width:7px;height:7px;border-radius:50%;background:rgba(27,46,94,0.2);flex-shrink:0;}
+.sc-dot.up{background:var(--green);box-shadow:0 0 0 3px rgba(46,156,80,0.18);}
+.sc-dot.up{animation:pulse-g 2.5s ease-in-out infinite;}
+@keyframes pulse-g{0%,100%{box-shadow:0 0 0 3px rgba(46,156,80,0.18);}50%{box-shadow:0 0 0 6px rgba(46,156,80,0.06);}}
+.sc-dot.down{background:var(--red);}
+.sc-label{font-size:0.7rem;font-weight:600;color:var(--muted);}
+.sc-label.up{color:var(--green);}
+.sc-label.down{color:var(--red);}
+
+/* Description */
+.sc-desc{font-size:0.82rem;color:var(--muted);line-height:1.55;padding:0 1rem 0.75rem;flex:1;}
+
+/* Stats row */
+.sc-stats{display:flex;gap:1.1rem;flex-wrap:wrap;border-top:1px solid var(--border);padding:0.8rem 1rem;}
+.sc-stat-item{display:flex;flex-direction:column;gap:2px;min-width:52px;}
+.sc-stat-val{font-size:0.88rem;font-weight:700;color:var(--text);white-space:nowrap;}
+.sc-stat-val.green{color:var(--green);}
+.sc-stat-val.orange{color:var(--orange);}
+.sc-stat-val.dim{color:var(--muted);font-weight:600;}
+.sc-stat-key{font-size:0.6rem;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);}
+
+/* → portal link */
+.sc-open{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0.7rem 1rem;border-top:1px solid var(--border);
+  background:rgba(27,46,94,0.02);
+  font-size:0.78rem;font-weight:600;color:var(--muted);
+  transition:background 0.15s,color 0.15s;
+}
+.sc-open:hover{background:rgba(232,117,10,0.05);color:var(--orange);}
+.sc-open-label{display:flex;align-items:center;gap:7px;}
+.sc-open-arrow{color:var(--orange);opacity:0.6;font-size:1rem;transition:transform 0.2s,opacity 0.2s;}
+.sc-open:hover .sc-open-arrow{transform:translateX(5px);opacity:1;}
+
+/* System panels */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.1rem 1.25rem;box-shadow:var(--shadow);}
+.panel-title{font-size:0.62rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:0.9rem;}
+
+.mrow{margin-bottom:0.7rem;}
+.mrow:last-child{margin-bottom:0;}
+.mhead{display:flex;justify-content:space-between;margin-bottom:0.3rem;}
+.mname{font-size:0.73rem;color:var(--text);}
+.mval{font-size:0.73rem;font-weight:600;color:var(--text);}
+.mbar{height:5px;border-radius:3px;background:rgba(27,46,94,0.08);overflow:hidden;}
+.mfill{height:100%;border-radius:3px;transition:width 0.8s ease;}
+.mfill.g{background:var(--green);}
+.mfill.y{background:var(--yellow);}
+.mfill.r{background:var(--red);}
+
+.sinfo{display:grid;grid-template-columns:auto 1fr;gap:0.3rem 0.75rem;align-items:center;margin-bottom:1rem;}
+.sk{font-size:0.67rem;color:var(--muted);}
+.sv{font-size:0.73rem;color:var(--text);font-weight:500;}
+
+/* Containers */
+.ct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:0.35rem;}
+.ct-item{
+  display:flex;align-items:center;gap:0.45rem;
+  background:var(--surface);border-radius:6px;padding:0.38rem 0.6rem;
+  border:1px solid var(--border);font-size:0.7rem;overflow:hidden;
+}
+.ct-d{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.ct-d.up{background:var(--green);}
+.ct-d.down{background:var(--red);}
+.ct-n{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* Backup */
+.bk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0.6rem;}
+@media(max-width:700px){.bk-grid{grid-template-columns:1fr 1fr;}}
+.bk-item{background:var(--surface);border-radius:8px;padding:0.65rem 0.75rem;border:1px solid var(--border);}
+.bk-label{font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;}
+.bk-val{font-size:0.82rem;font-weight:700;color:var(--text);}
+.bk-val.ok{color:var(--green);}
+.bk-val.err{color:var(--red);}
+.bk-val.unk{color:var(--muted);}
+
+.footer{text-align:center;padding:1.5rem;font-size:0.67rem;color:var(--muted);border-top:1px solid var(--border);margin-top:2rem;}
+.footer a{color:var(--orange);}
+
+@media(max-width:600px){.svc-grid{grid-template-columns:1fr;}.tb-meta{display:none;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-brand">Matamoros Home</div>
+  <div class="tb-status" id="tb-status"><span class="tb-dot"></span><span id="tb-text">Checking…</span></div>
+  <div class="tb-meta" id="tb-meta">—</div>
+  <div class="tb-nav">
+    <a class="cur" href="/admin.html">Monitor</a>
+    <a href="/">Family View</a>
+    <a href="/docs-user.html">Documentation</a>
+  </div>
+</div>
+
+<div class="page">
+
+  <div class="gh"><span class="gh-label">Always-on Infrastructure</span><span class="gh-line"></span><span class="gh-count" id="gc-infra">—</span></div>
+  <div class="svc-grid" id="sg-infra"></div>
+
+  <div class="gh"><span class="gh-label">Smart Home</span><span class="gh-line"></span><span class="gh-count" id="gc-home">—</span></div>
+  <div class="svc-grid" id="sg-home"></div>
+
+  <div class="gh"><span class="gh-label">Network &amp; Security</span><span class="gh-line"></span><span class="gh-count" id="gc-net">—</span></div>
+  <div class="svc-grid" id="sg-net"></div>
+
+  <div class="gh"><span class="gh-label">Files &amp; Sync</span><span class="gh-line"></span><span class="gh-count" id="gc-files">—</span></div>
+  <div class="svc-grid" id="sg-files"></div>
+
+  <div class="gh"><span class="gh-label">Media</span><span class="gh-line"></span><span class="gh-count" id="gc-media">—</span></div>
+  <div class="svc-grid" id="sg-media"></div>
+
+  <div class="gh"><span class="gh-label">Media Library — *arr Stack</span><span class="gh-line"></span><span class="gh-count" id="gc-arrs">—</span></div>
+  <div class="svc-grid" id="sg-arrs"></div>
+
+  <div class="gh"><span class="gh-label">Productivity &amp; Tools</span><span class="gh-line"></span><span class="gh-count" id="gc-tools">—</span></div>
+  <div class="svc-grid" id="sg-tools"></div>
+
+  <div class="gh"><span class="gh-label">Operations</span><span class="gh-line"></span><span class="gh-count" id="gc-ops">—</span></div>
+  <div class="svc-grid" id="sg-ops"></div>
+
+  <div class="gh"><span class="gh-label">Local Devices</span><span class="gh-line"></span><span class="gh-count" id="gc-devices">—</span></div>
+  <div class="svc-grid" id="sg-devices"></div>
+
+  <div class="gh"><span class="gh-label">System</span><span class="gh-line"></span></div>
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-title">Host — hmatamoros</div>
+      <div class="sinfo">
+        <span class="sk">OS</span><span class="sv" id="si-os">—</span>
+        <span class="sk">Kernel</span><span class="sv" id="si-ker">—</span>
+        <span class="sk">CPU</span><span class="sv" id="si-cpu">—</span>
+        <span class="sk">RAM</span><span class="sv" id="si-ram">—</span>
+        <span class="sk">Uptime</span><span class="sv" id="si-up">—</span>
+      </div>
+      <div id="sys-bars"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">ZFS Pool — tank (3.5 TB mirror)</div>
+      <div id="zfs-bars"></div>
+    </div>
+  </div>
+
+  <div class="gh"><span class="gh-label">Containers</span><span class="gh-line"></span><span class="gh-count" id="gc-ct">—</span></div>
+  <div class="panel" style="padding:0.8rem;">
+    <div class="ct-grid" id="ct-grid"></div>
+  </div>
+
+  <div class="gh"><span class="gh-label">Backup — Backblaze B2</span><span class="gh-line"></span></div>
+  <div class="panel">
+    <div class="bk-grid">
+      <div class="bk-item"><div class="bk-label">Status</div><div class="bk-val unk" id="bk-st">—</div></div>
+      <div class="bk-item"><div class="bk-label">Last run</div><div class="bk-val" id="bk-ts">—</div></div>
+      <div class="bk-item"><div class="bk-label">Snapshot</div><div class="bk-val" style="font-family:monospace;font-size:0.75rem;" id="bk-sn">—</div></div>
+      <div class="bk-item"><div class="bk-label">Duration</div><div class="bk-val" id="bk-du">—</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <a href="/">← Family View</a> &nbsp;·&nbsp; Matamoros Home Monitor &nbsp;·&nbsp;
+  <a href="http://192.168.1.200:9000" target="_blank">Portainer</a>
+</div>
+
+<script>
+const API = 'http://192.168.1.200:8081';
+
+// icon: favicon URL or inline SVG string
+const GROUPS = {
+  infra: [
+    { id:'nginx-proxy', name:'Nginx Proxy',   sub:'Reverse Proxy',  url:null,
+      icon:'https://www.google.com/s2/favicons?domain=nginx.org&sz=64', iconBg:'#F0F9F0',
+      desc:'Maneja todo el tráfico HTTPS entrante. Proxy reverso con SSL para Nextcloud, Vaultwarden e Immich.',
+      stats:[{val:'3',key:'Dominios SSL'},{val:'443',key:'Puerto HTTPS'},{val:'dim:interno',key:'Acceso'}] },
+    { id:'postgres',    name:'PostgreSQL',    sub:'Database',       url:null,
+      icon:'https://www.google.com/s2/favicons?domain=postgresql.org&sz=64', iconBg:'#EBF3FB',
+      desc:'Base de datos principal del stack. Home Assistant usa db_url para registrar eventos; Immich usa instancia separada.',
+      stats:[{val:'3',key:'Bases de datos'},{val:'5432',key:'Puerto'},{val:'dim:SSD',key:'Storage'}] },
+    { id:'duckdns',     name:'DuckDNS',       sub:'Dynamic DNS',    url:null,
+      icon:'https://www.google.com/s2/favicons?domain=duckdns.org&sz=64', iconBg:'#FFF8E1',
+      desc:'Actualiza automáticamente el DNS cuando cambia la IP pública del hogar.',
+      stats:[{val:'dim:casamatamoros',key:'Subdominio'},{val:'dim:duckdns.org',key:'Dominio'},{id:'stat-ddns-ip',val:'—',key:'IP pública'}] },
+  ],
+  home: [
+    { id:'homeassistant', name:'Home Assistant', sub:'Smart Home Control', url:'http://192.168.1.200:8123',
+      icon:'https://www.home-assistant.io/images/favicon-192x192.png', iconBg:'#FFF0E0',
+      desc:'Hub central del hogar inteligente. Automations, dashboards, dispositivos Lutron, Sonos y sensores.',
+      stats:[{id:'stat-ha-ent',val:'—',key:'Entities'},{val:'8123',key:'Puerto'},{val:'dim:PostgreSQL',key:'DB'}] },
+    { id:'homeassistant-testing', name:'HA Testing', sub:'Dev Environment', url:'http://192.168.1.200:8124',
+      icon:'https://www.home-assistant.io/images/favicon-192x192.png', iconBg:'#F3F4F6',
+      desc:'Entorno de pruebas para nuevas integraciones y dashboards antes de aplicar en producción.',
+      stats:[{val:'8124',key:'Puerto'},{val:'dim:Staging',key:'Modo'},{val:'dim:ha_testing',key:'DB'}] },
+  ],
+  net: [
+    { id:'wg-easy',     name:'WireGuard VPN', sub:'Peers & Tunnels',  url:'http://192.168.1.200:51821',
+      icon:'https://www.google.com/s2/favicons?domain=wireguard.com&sz=64', iconBg:'#E8F5E9',
+      desc:'VPN personal para acceso remoto seguro a todos los servicios del hogar desde cualquier lugar.',
+      stats:[{val:'2',key:'Peers'},{val:'51820',key:'Puerto UDP'},{val:'dim:wg-easy',key:'Manager'}] },
+    { id:'adguardhome', name:'AdGuard Home',  sub:'DNS & Ad Blocking', url:'http://192.168.1.200:3000',
+      icon:'https://www.google.com/s2/favicons?domain=adguard.com&sz=64', iconBg:'#E8F4FD',
+      desc:'Bloqueo de publicidad y trackers a nivel DNS para todos los dispositivos de la red.',
+      stats:[{id:'stat-ag-q',val:'—',key:'Queries hoy'},{id:'stat-ag-b',val:'—',key:'Blocked %'},{val:'162K',key:'Filter Rules'}] },
+    { id:'vaultwarden', name:'Vaultwarden',   sub:'Password Manager',  url:'https://casamatamoros.duckdns.org',
+      icon:'https://www.google.com/s2/favicons?domain=bitwarden.com&sz=64', iconBg:'#F3E5F5',
+      desc:'Gestor de contraseñas self-hosted compatible con Bitwarden. Acceso HTTPS con cert ZeroSSL.',
+      stats:[{val:'4',key:'Cuentas'},{val:'dim:HTTPS',key:'Protocolo'},{val:'dim:ZeroSSL',key:'Certificado'}] },
+  ],
+  files: [
+    { id:'nextcloud',   name:'Nextcloud',     sub:'Family Cloud Storage', url:'https://casamatamoros.duckdns.org:8443',
+      icon:'https://www.google.com/s2/favicons?domain=nextcloud.com&sz=64', iconBg:'#E3F2FD',
+      desc:'Archivos, fotos, calendario compartido, contactos y notas — todo en el servidor del hogar.',
+      stats:[{val:'4',key:'Usuarios'},{id:'stat-nc-gb',val:'—',key:'GB almacenados'},{val:'dim:MariaDB / ZFS',key:'Storage'}] },
+  ],
+  media: [
+    { id:'jellyfin',        name:'Jellyfin',        sub:'Movies & TV',       url:'http://192.168.1.200:8096',
+      icon:'https://www.google.com/s2/favicons?domain=jellyfin.org&sz=64', iconBg:'#F3E5F5',
+      desc:'Servidor de películas y series con transcoding por GPU AMD RDNA4 — sin pérdida de calidad.',
+      stats:[{id:'stat-jf-gb',val:'—',key:'GB media'},{val:'dim:AMD VAAPI',key:'GPU Transcode'},{val:'dim:VCN v5',key:'Codec'}] },
+    { id:'navidrome',       name:'Navidrome',        sub:'Music Library',     url:'http://192.168.1.200:4533',
+      icon:'https://www.google.com/s2/favicons?domain=navidrome.org&sz=64', iconBg:'#FFF8E1',
+      desc:'Biblioteca musical self-hosted con API Subsonic. Compatible con cualquier app de música.',
+      stats:[{id:'stat-nv-gb',val:'—',key:'GB música'},{val:'dim:Subsonic',key:'API'},{val:'dim:ZFS tank',key:'Storage'}] },
+    { id:'music-assistant', name:'Music Assistant',  sub:'Multi-Room Audio',  url:'http://192.168.1.200:8095',
+      icon:'https://www.google.com/s2/favicons?domain=music-assistant.io&sz=64', iconBg:'#E3F2FD',
+      desc:'Controla Sonos, SHIELD y todos los altavoces. Fuentes: Navidrome, YouTube Music, TuneIn, Radio Browser.',
+      stats:[{val:'4',key:'Fuentes'},{val:'10',key:'Dispositivos'},{val:'8095',key:'Puerto'}] },
+    { id:'immich-server',   name:'Immich',           sub:'Photo Library',     url:'https://casamatamoros.duckdns.org:4433',
+      icon:'https://www.google.com/s2/favicons?domain=immich.app&sz=64', iconBg:'#FFF3E0',
+      desc:'Google Photos alternativo self-hosted. Reconocimiento facial por ML, álbumes compartidos y auto-backup desde iOS.',
+      stats:[{val:'4',key:'Usuarios'},{id:'stat-im-gb',val:'—',key:'GB fotos'},{val:'dim:pgvecto-rs',key:'ML Search'}] },
+  ],
+  arrs: [
+    { id:'flaresolverr', name:'FlareSolverr', sub:'CloudFlare Bypass', url:null,
+      icon:'https://www.google.com/s2/favicons?domain=github.com&sz=64', iconBg:'#F4F7FB',
+      desc:'Proxy que resuelve desafíos de CloudFlare para Prowlarr. Requerido por indexers como 1337x.',
+      stats:[{val:'8191',key:'Port'},{val:'dim:Prowlarr',key:'Used by'},{val:'dim:CF bypass',key:'Function'}] },
+    { id:'prowlarr',    name:'Prowlarr',    sub:'Indexer Manager',      url:'http://192.168.1.200:9696',
+      icon:'https://www.google.com/s2/favicons?domain=prowlarr.com&sz=64', iconBg:'#FFF3E0',
+      desc:'Central hub for all search indexers. Syncs sources to Radarr, Sonarr, and Lidarr automatically.',
+      stats:[{val:'9696',key:'Port'},{val:'dim:Indexers',key:'Type'},{val:'dim:*arr hub',key:'Role'}] },
+    { id:'qbittorrent', name:'qBittorrent', sub:'Download Client',      url:'http://192.168.1.200:8080',
+      icon:'https://www.google.com/s2/favicons?domain=qbittorrent.org&sz=64', iconBg:'#E8F5E9',
+      desc:'The actual downloader. Receives tasks from Radarr, Sonarr, and Lidarr and saves to /mnt/data/downloads/.',
+      stats:[{val:'8080',key:'Web UI'},{val:'6881',key:'Torrent Port'},{id:'stat-qbt-dl',val:'—',key:'Active'}] },
+    { id:'radarr',      name:'Radarr',      sub:'Movie Manager',        url:'http://192.168.1.200:7878',
+      icon:'https://www.google.com/s2/favicons?domain=radarr.video&sz=64', iconBg:'#E3F2FD',
+      desc:'Manages your movie collection. Searches, downloads, renames, and notifies Jellyfin on import.',
+      stats:[{val:'7878',key:'Port'},{id:'stat-radarr-movies',val:'—',key:'Movies'},{val:'dim:/data/media',key:'Root'}] },
+    { id:'sonarr',      name:'Sonarr',      sub:'TV Series Manager',    url:'http://192.168.1.200:8989',
+      icon:'https://www.google.com/s2/favicons?domain=sonarr.tv&sz=64', iconBg:'#F3E5F5',
+      desc:'Manages TV series. Downloads existing seasons and automatically grabs new episodes as they air.',
+      stats:[{val:'8989',key:'Port'},{id:'stat-sonarr-series',val:'—',key:'Series'},{val:'dim:/data/media',key:'Root'}] },
+    { id:'lidarr',      name:'Lidarr',      sub:'Music Manager',        url:'http://192.168.1.200:8686',
+      icon:'https://www.google.com/s2/favicons?domain=lidarr.audio&sz=64', iconBg:'#FFF8E1',
+      desc:'Manages your music library. Downloads artist discographies and monitors for new album releases.',
+      stats:[{val:'8686',key:'Port'},{id:'stat-lidarr-artists',val:'—',key:'Artists'},{val:'dim:/data/music',key:'Root'}] },
+    { id:'bazarr',      name:'Bazarr',      sub:'Subtitle Manager',     url:'http://192.168.1.200:6767',
+      icon:'https://www.google.com/s2/favicons?domain=bazarr.media&sz=64', iconBg:'#E8F4FD',
+      desc:'Automatically downloads subtitles for everything in Radarr and Sonarr. Monitors for missing subs.',
+      stats:[{val:'6767',key:'Port'},{val:'dim:OpenSubtitles',key:'Source'},{val:'dim:Auto',key:'Mode'}] },
+    { id:'jellyseerr',  name:'Jellyseerr',  sub:'Media Requests',       url:'http://192.168.1.200:5055',
+      icon:'https://www.google.com/s2/favicons?domain=jellyseerr.dev&sz=64', iconBg:'#E8F5E9',
+      desc:'Family-friendly request UI. Mary, Angel, and Alejandro request movies or shows — Radarr/Sonarr handle the rest.',
+      stats:[{val:'5055',key:'Port'},{val:'dim:Jellyfin',key:'Auth'},{id:'stat-jseerr-pending',val:'—',key:'Pending'}] },
+  ],
+  tools: [
+    { id:'grocy',      name:'Grocy',      sub:'Home Inventory',   url:'http://192.168.1.200:9283',
+      icon:'https://www.google.com/s2/favicons?domain=grocy.info&sz=64', iconBg:'#E8F5E9',
+      desc:'Inventario del hogar, lista del supermercado, fechas de vencimiento y tareas domésticas.',
+      stats:[{val:'9283',key:'Puerto'},{val:'dim:SQLite',key:'DB'},{val:'dim:Household',key:'Tipo'}] },
+    { id:'gitea',      name:'Gitea',      sub:'Git Server',       url:'http://192.168.1.200:3100',
+      icon:'https://www.google.com/s2/favicons?domain=gitea.io&sz=64', iconBg:'#FFF3E0',
+      desc:'Servidor Git self-hosted para repositorios privados. Raw file hosting para cargar skills de Claude Code.',
+      stats:[{val:'3100',key:'Puerto HTTP'},{val:'2222',key:'Puerto SSH'},{val:'dim:Privado',key:'Git Host'}] },
+    { id:'open-webui', name:'Open WebUI', sub:'AI Local Assistant', url:'http://192.168.1.200:3333',
+      icon:'', iconBg:'#EDE7F6',
+      desc:'Chat tipo ChatGPT corriendo 100% local en el Mac Mini M4 vía Ollama. Privado, sin internet.',
+      stats:[{val:'dim:Ollama',key:'Backend'},{val:'dim:M4 16GB',key:'Hardware'},{val:'3333',key:'Puerto'}] },
+  ],
+  ops: [
+    { id:'portainer', name:'Portainer', sub:'Docker Management', url:'http://192.168.1.200:9000',
+      icon:'https://www.google.com/s2/favicons?domain=portainer.io&sz=64', iconBg:'#EDE7F6',
+      desc:'Panel de control para todos los contenedores Docker. Gestiona imágenes, volúmenes, redes y logs.',
+      stats:[{id:'stat-pt-run',val:'—',key:'Running',cls:'green'},{id:'stat-pt-tot',val:'—',key:'Total'},{val:'dim:ha-project',key:'Stack'}] },
+    { id:'backrest',  name:'Backrest',  sub:'Backup Manager',   url:'http://192.168.1.200:9898',
+      icon:'', iconBg:'#E8F5E9',
+      desc:'UI para Restic. Explora snapshots, restaura archivos y monitorea backups automáticos a Backblaze B2.',
+      stats:[{id:'stat-br-last',val:'—',key:'Último backup'},{id:'stat-br-st',val:'—',key:'Estado'},{val:'dim:B2',key:'Storage'}] },
+    { id:'backblaze', name:'Backblaze B2', sub:'Cloud Storage',  url:'https://secure.backblaze.com/b2_buckets.htm',
+      icon:'https://www.google.com/s2/favicons?domain=backblaze.com&sz=64', iconBg:'#FFF3E0',
+      desc:'Almacenamiento cloud donde Restic deposita los backups diarios del servidor. Bucket: matamoros-backups.',
+      stats:[{val:'dim:matamoros-backups',key:'Bucket'},{val:'dim:s3 compatible',key:'API'},{val:'dim:us-east-005',key:'Región'}] },
+  ],
+  devices: [
+    { id:'mac-mini-m4', name:'Mac Mini M4', sub:'Apple Silicon · Ollama', url:'http://192.168.1.201:11434',
+      icon:'', iconBg:'#F8F9FA',
+      desc:'Mac Mini M4 base dedicado a Ollama. Sirve modelos de IA locales para Open WebUI. 16GB RAM unificada.',
+      stats:[{id:'stat-mm-models',val:'—',key:'Modelos'},{val:'dim:16GB',key:'RAM'},{val:'dim:192.168.1.201',key:'IP'}] },
+  ],
+};
+
+const CT_DISPLAY = {
+  'homeassistant':'Home Assistant','homeassistant-testing':'HA Testing',
+  'nextcloud':'Nextcloud','nextcloud-db':'Nextcloud DB','wg-easy':'WireGuard',
+  'adguardhome':'AdGuard','vaultwarden':'Vaultwarden','portainer':'Portainer',
+  'duckdns':'DuckDNS','homepage':'Homepage','status-api':'Status API',
+  'nginx-proxy':'Nginx','postgres':'PostgreSQL','grocy':'Grocy','gitea':'Gitea',
+  'immich-server':'Immich','immich-machine-learning':'Immich ML',
+  'immich-postgres':'Immich DB','immich-redis':'Immich Redis',
+  'navidrome':'Navidrome','music-assistant':'Music Asst','jellyfin':'Jellyfin',
+  'backrest':'Backrest','open-webui':'Open WebUI','yt-po-token':'YT Token',
+  'flaresolverr':'FlareSolverr','prowlarr':'Prowlarr','qbittorrent':'qBittorrent','radarr':'Radarr',
+  'sonarr':'Sonarr','lidarr':'Lidarr','bazarr':'Bazarr','jellyseerr':'Jellyseerr',
+};
+
+function iconHtml(svc) {
+  if (svc.icon) return `<img src="${svc.icon}" alt="${svc.name}" onerror="this.style.display='none'">`;
+  // SVG fallback for services without favicons
+  const svgs = {
+    'open-webui':'<svg viewBox="0 0 24 24" style="fill:#6A1B9A"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm1 14h-2v-4H8v-2h3V9h2v2h3v2h-3v4z"/></svg>',
+    'backrest':'<svg viewBox="0 0 24 24" style="fill:#2E7D32"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>',
+    'mac-mini-m4':'<svg viewBox="0 0 24 24" style="fill:#555"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98l-.09.06c-.22.14-2.15 1.25-2.13 3.74.03 2.97 2.6 3.96 2.63 3.97l-.05.17zM13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>',
+  };
+  return svgs[svc.id] || `<span style="font-size:1.3rem">${svc.sub[0]}</span>`;
+}
+
+function buildCard(svc, isUp) {
+  const dotCls   = isUp === null ? '' : isUp ? 'up' : 'down';
+  const labelCls = isUp === null ? '' : isUp ? 'up' : 'down';
+  const labelTxt = isUp === null ? '—' : isUp ? 'Online' : 'Offline';
+  const cardCls  = isUp === null ? 'sc unknown' : isUp ? 'sc' : 'sc down';
+
+  const statsHtml = svc.stats.map(s => {
+    const rawVal = s.val || '—';
+    const isDim  = rawVal.startsWith('dim:');
+    const displayVal = isDim ? rawVal.slice(4) : rawVal;
+    const valCls = isDim ? 'sc-stat-val dim' : (s.cls ? `sc-stat-val ${s.cls}` : 'sc-stat-val');
+    const idAttr = s.id ? `id="${s.id}"` : '';
+    return `<div class="sc-stat-item"><div class="${valCls}" ${idAttr}>${displayVal}</div><div class="sc-stat-key">${s.key}</div></div>`;
+  }).join('');
+
+  const openHtml = svc.url
+    ? `<a class="sc-open" href="${svc.url}" target="_blank">
+         <span class="sc-open-label"><span>${svc.name}</span></span>
+         <span class="sc-open-arrow">→</span>
+       </a>`
+    : '';
+
+  return `
+<div class="${cardCls}" id="sc-${svc.id}">
+  <div class="sc-header">
+    <div class="sc-icon" style="background:${svc.iconBg}">${iconHtml(svc)}</div>
+    <div class="sc-meta">
+      <div class="sc-name">${svc.name}</div>
+      <div class="sc-sub">${svc.sub}</div>
+    </div>
+    <div class="sc-status-wrap">
+      <div class="sc-dot ${dotCls}" id="dot-${svc.id}"></div>
+      <span class="sc-label ${labelCls}" id="label-${svc.id}">${labelTxt}</span>
+    </div>
+  </div>
+  <div class="sc-desc">${svc.desc}</div>
+  <div class="sc-stats">${statsHtml}</div>
+  ${openHtml}
+</div>`;
+}
+
+function barRow(label, val, pct) {
+  const cls = pct<60?'g':pct<85?'y':'r';
+  return `<div class="mrow">
+    <div class="mhead"><span class="mname">${label}</span><span class="mval">${val}</span></div>
+    <div class="mbar"><div class="mfill ${cls}" style="width:${Math.min(pct,100)}%"></div></div>
+  </div>`;
+}
+
+function renderGroups(statusMap) {
+  Object.entries(GROUPS).forEach(([gid, svcs]) => {
+    const grid = document.getElementById(`sg-${gid}`);
+    const cnt  = document.getElementById(`gc-${gid}`);
+    if (!grid) return;
+    if (!grid.children.length) {
+      grid.innerHTML = svcs.map(s => buildCard(s, statusMap[s.id] ?? null)).join('');
+    } else {
+      svcs.forEach(s => {
+        const isUp  = statusMap[s.id] ?? null;
+        const card  = document.getElementById(`sc-${s.id}`);
+        const dot   = document.getElementById(`dot-${s.id}`);
+        const label = document.getElementById(`label-${s.id}`);
+        if (card) card.className = isUp === null ? 'sc unknown' : isUp ? 'sc' : 'sc down';
+        if (dot)  dot.className  = 'sc-dot ' + (isUp === null ? '' : isUp ? 'up' : 'down');
+        if (label){ label.className = 'sc-label ' + (isUp === null ? '' : isUp ? 'up' : 'down');
+                    label.textContent = isUp === null ? '—' : isUp ? 'Online' : 'Offline'; }
+      });
+    }
+    if (cnt) {
+      const up = svcs.filter(s => statusMap[s.id] === true).length;
+      const tot = svcs.length;
+      cnt.textContent = `${up}/${tot}`;
+      cnt.className = `gh-count ${up===tot?'all-ok':up===0?'all-down':'partial'}`;
+    }
+  });
+}
+
+function timeAgo(isoStr) {
+  if (!isoStr) return '—';
+  const then = new Date(isoStr.replace(' UTC','Z').replace(' ','T'));
+  const mins = Math.round((Date.now() - then) / 60000);
+  if (mins < 60)   return mins + 'm ago';
+  if (mins < 1440) return Math.floor(mins/60) + 'h ' + (mins%60) + 'm ago';
+  return Math.floor(mins/1440) + 'd ago';
+}
+
+async function updateStats(sd, bd) {
+  // Portainer
+  if (sd.containers) {
+    const run = sd.containers.filter(c=>c.status==='running').length;
+    const tot = sd.containers.length;
+    const r = document.getElementById('stat-pt-run');
+    const t = document.getElementById('stat-pt-tot');
+    if (r) r.textContent = run;
+    if (t) t.textContent = tot;
+  }
+
+  // ZFS data sizes
+  if (bd && bd.zfs_datasets) {
+    const ds = {};
+    bd.zfs_datasets.forEach(d => { ds[d.label] = d; });
+    const map = {stat_nc_gb:'Nextcloud',stat_jf_gb:'Media',stat_nv_gb:'Music',stat_im_gb:'Photos'};
+    Object.entries(map).forEach(([elId, label]) => {
+      const el = document.getElementById(elId.replace(/_/g,'-'));
+      if (el && ds[label]) el.textContent = ds[label].used + ' GB';
+    });
+  }
+
+  // Backrest
+  if (bd && bd.restic) {
+    const r = bd.restic;
+    const last = document.getElementById('stat-br-last');
+    const st   = document.getElementById('stat-br-st');
+    if (last) last.textContent = timeAgo(r.last_run);
+    if (st)   { st.textContent = r.status==='ok'?'✓ OK':r.status==='error'?'✗ Failed':'—';
+                st.className = 'sc-stat-val ' + (r.status==='ok'?'green':r.status==='error'?'orange':'dim'); }
+    const stEl = document.getElementById('bk-st');
+    if (stEl) { stEl.textContent = r.status||'—'; stEl.className='bk-val '+(r.status==='ok'?'ok':r.status==='error'?'err':'unk'); }
+    const bkTs = document.getElementById('bk-ts');
+    if (bkTs) bkTs.textContent = r.last_run ? r.last_run + ' (' + timeAgo(r.last_run) + ')' : '—';
+    const bkSn = document.getElementById('bk-sn');
+    if (bkSn) bkSn.textContent = r.snapshot_id ? r.snapshot_id.slice(0,8) : '—';
+    const bkDu = document.getElementById('bk-du');
+    if (bkDu) bkDu.textContent = r.duration||'—';
+  }
+
+  // HA entities
+  try {
+    const ha = await fetch(API + '/ha_stats', {cache:'no-cache'}).then(r=>r.json());
+    const el = document.getElementById('stat-ha-ent');
+    if (el && ha.total) el.textContent = ha.total;
+  } catch {}
+
+  // External IP (DuckDNS)
+  try {
+    const ip = await fetch('https://api.ipify.org?format=text').then(r=>r.text());
+    const el = document.getElementById('stat-ddns-ip');
+    if (el) el.textContent = ip.trim();
+  } catch {}
+
+  // Mac Mini / Ollama
+  try {
+    const t1 = performance.now();
+    const ol  = await fetch('http://192.168.1.201:11434/api/tags', {cache:'no-cache', signal:AbortSignal.timeout(4000)}).then(r=>r.json());
+    const ms  = Math.round(performance.now() - t1);
+    const card  = document.getElementById('sc-mac-mini-m4');
+    const dot   = document.getElementById('dot-mac-mini-m4');
+    const label = document.getElementById('label-mac-mini-m4');
+    const stat  = document.getElementById('stat-mm-models');
+    if (card)  card.className = 'sc';
+    if (dot)   { dot.className = 'sc-dot up'; }
+    if (label) { label.className = 'sc-label up'; label.textContent = 'Online'; }
+    if (stat && ol.models)  stat.textContent = ol.models.length;
+    const gcDev = document.getElementById('gc-devices');
+    if (gcDev) { gcDev.textContent = '1/1'; gcDev.className = 'gh-count all-ok'; }
+  } catch {
+    const card  = document.getElementById('sc-mac-mini-m4');
+    const dot   = document.getElementById('dot-mac-mini-m4');
+    const label = document.getElementById('label-mac-mini-m4');
+    if (card)  card.className = 'sc down';
+    if (dot)   dot.className = 'sc-dot down';
+    if (label) { label.className = 'sc-label down'; label.textContent = 'Offline'; }
+    const gcDev = document.getElementById('gc-devices');
+    if (gcDev) { gcDev.textContent = '0/1'; gcDev.className = 'gh-count all-down'; }
+  }
+}
+
+async function refresh() {
+  const t0 = performance.now();
+  try {
+    const [sd, bd] = await Promise.all([
+      fetch(`${API}/status`,  {cache:'no-cache'}).then(r=>r.json()),
+      fetch(`${API}/backups`, {cache:'no-cache'}).then(r=>r.json()),
+    ]);
+    const ms = Math.round(performance.now() - t0);
+
+    const statusMap = {};
+    (sd.containers||[]).forEach(c=>{ statusMap[c.name] = c.status==='running'; });
+    statusMap['mac-mini-m4'] = null; // checked via Ollama API separately
+
+    const allSvcs = Object.values(GROUPS).flat();
+    const downCt  = allSvcs.filter(s => statusMap[s.id] === false).length;
+    const tbEl  = document.getElementById('tb-status');
+    const tbTxt = document.getElementById('tb-text');
+    tbEl.className = `tb-status ${downCt===0?'':'warn'}`;
+    tbTxt.textContent = downCt===0 ? 'All Systems Operational' : `${downCt} Service${downCt>1?'s':''} Down`;
+    document.getElementById('tb-meta').textContent =
+      `Updated: ${new Date().toLocaleTimeString()} · ${ms} ms`;
+
+    renderGroups(statusMap);
+    await updateStats(sd, bd);
+
+    // System info
+    const s = sd.system;
+    document.getElementById('si-os').textContent  = s.os||'—';
+    document.getElementById('si-ker').textContent = s.kernel||'—';
+    document.getElementById('si-cpu').textContent = s.cpu_model ? `${s.cpu_model} (${s.cpu_count}c)` : '—';
+    document.getElementById('si-ram').textContent = `${s.ram_used}/${s.ram_total} GB`;
+    document.getElementById('si-up').textContent  = s.uptime||'—';
+
+    let sysHtml = '';
+    const ramPct = s.ram_total ? Math.round(s.ram_used/s.ram_total*100) : 0;
+    sysHtml += barRow('🧠 RAM', `${s.ram_used||0} / ${s.ram_total||0} GB`, ramPct);
+    (s.disks||[]).forEach(d => { sysHtml += barRow(d.label, `${d.used} / ${d.total} GB`, d.percent); });
+    document.getElementById('sys-bars').innerHTML = sysHtml;
+
+    const ZFS_ICONS = {Photos:'📷',Music:'🎵',Media:'🎬',Nextcloud:'☁️','HA Backups':'💾'};
+    let zfsHtml = '';
+    (bd.zfs_datasets||[]).forEach(d => {
+      zfsHtml += barRow(`${ZFS_ICONS[d.label]||'🗄'} ${d.label}`, `${d.used} GB`, Math.max(d.percent, d.used>0?1:0));
+    });
+    document.getElementById('zfs-bars').innerHTML = zfsHtml || '<span style="color:var(--muted);font-size:0.75rem">No datasets</span>';
+
+    // Containers
+    const SKIP = /^ha-project-.*-run-/;
+    const ORDER = Object.keys(CT_DISPLAY);
+    const cts = (sd.containers||[]).filter(c=>!SKIP.test(c.name))
+      .sort((a,b)=>(ORDER.indexOf(a.name)<0?999:ORDER.indexOf(a.name))-(ORDER.indexOf(b.name)<0?999:ORDER.indexOf(b.name)));
+    document.getElementById('ct-grid').innerHTML = cts.map(c => {
+      const up = c.status==='running';
+      return `<div class="ct-item"><div class="ct-d ${up?'up':'down'}"></div><span class="ct-n">${CT_DISPLAY[c.name]||c.name}</span></div>`;
+    }).join('');
+    document.getElementById('gc-ct').textContent = `${cts.filter(c=>c.status==='running').length} running`;
+
+  } catch(e) {
+    const tb = document.getElementById('tb-status');
+    if (tb) { tb.className='tb-status err'; document.getElementById('tb-text').textContent='API Unreachable'; }
+  }
+}
+
+refresh();
+setInterval(refresh, 30000);
+</script>
+</body>
+</html>

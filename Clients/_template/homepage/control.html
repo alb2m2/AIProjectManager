@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Home Control</title>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Home"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="theme-color" content="#0A0F1E"/>
+  <link rel="manifest" href="control.manifest.json"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0A0F1E;
+      --surface: rgba(255,255,255,0.05);
+      --glass:   rgba(255,255,255,0.07);
+      --border:  rgba(255,255,255,0.09);
+      --accent:  #E8750A;
+      --text:    #E8EEFF;
+      --muted:   rgba(255,255,255,0.42);
+      --radius:  16px;
+    }
+
+    .top-bar {
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; height: 28px;
+    }
+    .top-bar-title {
+      font-size: 0.88rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: rgba(255,255,255,0.6);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+      gap: 6px;
+      background-image:
+        radial-gradient(ellipse at 20% 20%, rgba(232,117,10,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(74,144,217,0.06) 0%, transparent 50%);
+    }
+
+    h2 {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      height: 18px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+
+    /* ── ALERT BANNER ── */
+    .wx-alert {
+      display: flex; align-items: center; gap: 8px;
+      background: linear-gradient(90deg, rgba(220,40,40,0.18), rgba(220,80,0,0.12));
+      border: 1px solid rgba(220,80,0,0.35);
+      border-radius: 10px; padding: 7px 12px;
+      font-size: 0.72rem; flex-shrink: 0;
+      animation: alert-pulse 3s ease-in-out infinite;
+    }
+    .wx-alert strong { color: #FF6B6B; margin-right: 5px; }
+    .wx-alert span { color: rgba(255,255,255,0.65); }
+    .wx-alert button { margin-left:auto; background:none; border:none; color:var(--muted); cursor:pointer; flex-shrink:0; }
+    .wx-alert-icon { animation: flash-icon 1.5s ease-in-out infinite; }
+    @keyframes alert-pulse { 0%,100%{box-shadow:0 0 0 rgba(220,40,40,0)} 50%{box-shadow:0 0 10px rgba(220,40,40,0.18)} }
+    @keyframes flash-icon  { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* ── MAIN GRID ── */
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 27% 38% 35%;
+      grid-template-rows: 56% 44%;
+      grid-template-areas:
+        "weather  today    cameras"
+        "scenes   lights   music";
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .cell {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .cell-weather  { grid-area: weather; }
+    .cell-today    { grid-area: today; }
+    .cell-cameras  { grid-area: cameras; }
+    .cell-scenes   { grid-area: scenes; }
+    .cell-lights   { grid-area: lights; }
+    .cell-music    { grid-area: music; }
+
+    /* ── GLASS CARD ── */
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    /* ── WEATHER CARD ── */
+    .wx-card {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.1);
+      flex: 1;
+    }
+    .wx-sky {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, #1a2535 0%, #2a3a50 50%, #1e2d3e 100%);
+      overflow: hidden;
+    }
+    .wx-cloud {
+      position: absolute; background: rgba(180,200,220,0.14);
+      border-radius: 50px; filter: blur(10px);
+    }
+    .c1 { width:150px; height:35px; top:10%; left:-30px; animation: drift 20s linear infinite; }
+    .c2 { width:100px; height:25px; top:30%; left:25%; animation: drift 26s linear infinite 5s; opacity:.75; }
+    .c3 { width:130px; height:30px; top:15%; right:-15px; animation: drift-r 22s linear infinite 3s; }
+    @keyframes drift   { to { transform: translateX(130%); } }
+    @keyframes drift-r { to { transform: translateX(-130%); } }
+    .wx-rain { position:absolute; inset:0; overflow:hidden; }
+    .drop {
+      position:absolute; top:-20px; width:1.5px; border-radius:1px;
+      background: linear-gradient(transparent, rgba(180,220,255,0.45));
+      animation: fall linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(calc(100% + 40px)); opacity:0; } }
+    .wx-body { position: relative; padding: 0.9rem; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+
+    #wx-temp { font-size: 2.6rem; font-weight: 800; line-height: 1; text-shadow: 0 2px 10px rgba(0,0,0,0.3); cursor: pointer; }
+
+    .heat-chart { margin-top: 6px; }
+    .heat-labels {
+      display: flex; justify-content: space-between;
+      font-size: 0.58rem; color: rgba(255,255,255,0.4); margin-top: 3px;
+    }
+    .wx-stats { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+    .wx-stat {
+      background: rgba(0,0,0,0.22); border-radius: 6px;
+      padding: 3px 7px; font-size: 0.68rem; font-weight: 600;
+      color: rgba(255,255,255,0.8); cursor: pointer; backdrop-filter: blur(4px);
+    }
+    .wx-expand { text-align:center; font-size:0.6rem; color:rgba(255,255,255,0.3); cursor:pointer; margin-top:4px; }
+    @keyframes float-cloud { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+
+    /* ── TODAY ── */
+    .today-card {
+      flex: 1;
+      padding: 0.9rem;
+      overflow-y: auto;
+    }
+    .today-card::-webkit-scrollbar { display: none; }
+    .today-header { font-size: 0.65rem; font-weight: 700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom: 8px; }
+    .timeline { display: flex; flex-direction: column; }
+    .tl-item { display: grid; grid-template-columns: 52px 16px 1fr; gap: 0 8px; align-items: start; padding-bottom: 10px; }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-time { font-size: 0.62rem; color: var(--muted); padding-top: 1px; text-align: right; }
+    .tl-item.past .tl-time { opacity: 0.5; }
+    .tl-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: rgba(255,255,255,0.18); margin-top: 3px; position: relative;
+    }
+    .tl-item:not(:last-child) .tl-dot::after {
+      content:''; position:absolute; left:3.5px; top:9px;
+      width:2px; height:10px; background:rgba(255,255,255,0.08);
+    }
+    .tl-dot.past { background: rgba(255,255,255,0.28); }
+    .tl-dot.now {
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(232,117,10,0.22);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot { 0%,100%{box-shadow:0 0 0 3px rgba(232,117,10,0.22)} 50%{box-shadow:0 0 0 6px rgba(232,117,10,0.08)} }
+    .tl-title { font-size: 0.78rem; font-weight: 600; }
+    .tl-sub { font-size: 0.67rem; color: var(--accent); margin-top: 1px; }
+    .tl-item.past .tl-title { opacity: 0.4; text-decoration: line-through; }
+
+    /* ── CAMERA SINGLE VIEW ── */
+    .cam-single {
+      flex: 1; position: relative; border-radius: 12px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08); cursor: grab;
+      user-select: none;
+    }
+    .cam-single:active { cursor: grabbing; }
+    .cam-feed { position: absolute; inset: 0; transition: background 0.3s; }
+    .cam-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+    .cam-icon { font-size: 2rem; opacity: 0.15; }
+    .cam-scan {
+      position:absolute; left:0; right:0; height:1.5px;
+      background:linear-gradient(90deg,transparent,rgba(0,255,120,0.4),transparent);
+      animation:scan 3s linear infinite;
+    }
+    @keyframes scan { 0%{top:0;opacity:.8} 100%{top:100%;opacity:0} }
+    .cam-badge {
+      position:absolute; top:8px; right:8px;
+      background:rgba(220,30,30,0.85); color:#fff; font-size:0.6rem;
+      font-weight:700; padding:3px 7px; border-radius:20px;
+      animation:blink-badge 2s ease-in-out infinite;
+    }
+    @keyframes blink-badge { 0%,100%{opacity:1} 50%{opacity:.5} }
+    .cam-info-bar {
+      position:absolute; bottom:0; left:0; right:0;
+      background:linear-gradient(transparent,rgba(0,0,0,.7));
+      padding:16px 10px 8px;
+      display: flex; align-items: flex-end; justify-content: space-between;
+    }
+    .cam-name { font-size: 0.78rem; font-weight: 700; }
+    .cam-ago  { font-size: 0.6rem; color:rgba(255,255,255,.5); }
+    .cam-dots { display: flex; gap: 5px; }
+    .cam-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.3); transition: background 0.2s; }
+    .cam-dot.active { background: #fff; }
+    .cam-pip-btn { position:absolute; top:8px; left:8px; background:rgba(0,0,0,.4); border:none; color:rgba(255,255,255,.7); border-radius:6px; font-size:0.62rem; padding:3px 7px; cursor:pointer; }
+
+    /* ── SCENES ── */
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      grid-template-rows: repeat(2, minmax(0, 56px));
+      gap: 5px;
+      align-content: start;
+    }
+    .scene-card {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.35rem 0.3rem;
+      text-align: center; cursor: pointer;
+      transition: all 0.18s; backdrop-filter: blur(10px);
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .scene-card:hover { background: rgba(255,255,255,0.1); transform: translateY(-1px); }
+    .scene-card.active {
+      background: rgba(232,117,10,0.16); border-color: rgba(232,117,10,0.45);
+      box-shadow: 0 0 16px rgba(232,117,10,0.15);
+    }
+    .scene-icon { font-size: 1rem; display: block; margin-bottom: 2px; }
+    .scene-name { font-size: 0.62rem; font-weight: 600; }
+    .scene-pip-btn {
+      position:absolute; top:4px; right:4px; background:rgba(0,0,0,.3);
+      border:none; color:rgba(255,255,255,.5); border-radius:5px;
+      font-size:0.58rem; padding:2px 5px; cursor:pointer;
+    }
+
+    /* ── LIGHTS ── */
+    .lights-row { display: flex; gap: 5px; align-items: flex-start; }
+    .light-card {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: 10px; padding: 0.45rem; cursor: pointer; transition: all 0.18s;
+      aspect-ratio: 1;
+      width: calc(33.333% - 4px);
+      max-width: 90px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .light-card.on { background:rgba(255,200,80,0.1); border-color:rgba(255,200,80,0.3); }
+    .light-icon { font-size: 0.9rem; margin-bottom: 2px; }
+    .light-name { font-size: 0.62rem; font-weight: 600; }
+    .light-status { font-size: 0.55rem; color: var(--muted); margin-top: 1px; }
+    .light-card.on .light-status { color: rgba(255,200,80,0.75); }
+    .dim-slider { -webkit-appearance:none; width:100%; height:2px; border-radius:1px; background:rgba(255,255,255,0.12); margin-top:8px; outline:none; }
+    .light-card.on .dim-slider { background:rgba(255,200,80,0.25); }
+    .dim-slider::-webkit-slider-thumb { -webkit-appearance:none; width:10px; height:10px; border-radius:50%; background:#fff; cursor:pointer; }
+
+    /* ── MUSIC STRIP ── */
+    .music-card {
+      padding: 0.65rem 0.8rem;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .music-strip { display:flex; gap:0.7rem; align-items:center; }
+    .album-art { width:40px; height:40px; border-radius:8px; background:linear-gradient(135deg,#1B2E5E,#E8750A); display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+    .track-title { font-size:0.78rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .track-artist { font-size:0.65rem; color:var(--muted); }
+    .controls-strip { display:flex; align-items:center; gap:6px; }
+    .ctrl-btn { background:none; border:none; color:var(--muted); cursor:pointer; font-size:0.9rem; padding:3px; border-radius:50%; transition:all 0.12s; }
+    .ctrl-btn:hover { color:#fff; background:rgba(255,255,255,0.07); }
+    .ctrl-btn.play { background:var(--accent); color:#fff; width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-size:0.75rem; border-radius:50%; box-shadow:0 2px 8px rgba(232,117,10,0.3); }
+    .ctrl-btn.play:hover { background:#C5630A; }
+    .progress-bar { height:2px; background:rgba(255,255,255,0.12); border-radius:1px; cursor:pointer; }
+    .progress-fill { height:100%; width:38%; background:var(--accent); border-radius:1px; }
+    .volume-wrap { display:flex; align-items:center; gap:4px; margin-left:auto; }
+    .volume-slider { -webkit-appearance:none; width:50px; height:2px; border-radius:1px; background:rgba(255,255,255,0.15); outline:none; }
+    .volume-slider::-webkit-slider-thumb { -webkit-appearance:none; width:10px; height:10px; border-radius:50%; background:#fff; cursor:pointer; }
+    .rooms { display:flex; gap:4px; flex-wrap:wrap; }
+    .room-pill { padding:3px 9px; border-radius:20px; border:1px solid var(--border); background:var(--surface); font-size:0.62rem; font-weight:600; cursor:pointer; color:var(--muted); transition:all 0.12s; }
+    .room-pill:hover { color:#fff; }
+    .room-pill.active { background:rgba(74,144,217,0.18); border-color:#4A90D9; color:#fff; }
+
+    /* ── MODAL (cameras fullscreen) ── */
+    .cam-modal { position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:999; display:none; align-items:center; justify-content:center; backdrop-filter:blur(8px); }
+    .cam-modal.open { display:flex; }
+    .cam-modal-inner { width:min(92vw,700px); border-radius:18px; overflow:hidden; background:#0d1525; border:1px solid rgba(255,255,255,0.1); }
+    .modal-feed { position:relative; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; }
+    .modal-pip { position:absolute; top:8px; left:8px; background:rgba(220,30,30,0.85); color:#fff; font-size:0.6rem; font-weight:800; padding:2px 6px; border-radius:3px; letter-spacing:.08em; animation:blink-badge 2s ease-in-out infinite; }
+    .modal-close { position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.45); border:none; color:#fff; width:28px; height:28px; border-radius:50%; cursor:pointer; font-size:0.8rem; }
+    .modal-nav { position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,0,0,0.4); border:none; color:#fff; width:32px; height:32px; border-radius:50%; font-size:1.2rem; cursor:pointer; }
+    .modal-nav.left { left:8px; } .modal-nav.right { right:8px; }
+    .modal-bar { display:flex; align-items:center; justify-content:space-between; padding:0.8rem 1rem; gap:0.8rem; }
+    .snap-btn { background:var(--glass); border:1px solid var(--border); color:#fff; padding:5px 12px; border-radius:7px; font-size:0.72rem; cursor:pointer; }
+
+    /* ── 7-DAY DRAWER ── */
+    .forecast-drawer { position:fixed; bottom:0; left:0; right:0; background:rgba(10,18,35,0.97); border-top:1px solid rgba(255,255,255,0.1); border-radius:18px 18px 0 0; padding:1rem 1.5rem 1.5rem; z-index:300; transform:translateY(100%); transition:transform 0.3s cubic-bezier(.32,.72,0,1); backdrop-filter:blur(20px); }
+    .forecast-drawer.open { transform:translateY(0); }
+    .drawer-handle { width:36px; height:3px; background:rgba(255,255,255,0.18); border-radius:2px; margin:0 auto 1rem; cursor:pointer; }
+    .forecast-days { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; }
+    .fc-day-card { flex-shrink:0; background:rgba(255,255,255,0.05); border-radius:12px; padding:0.7rem 0.8rem; text-align:center; min-width:58px; border:1px solid rgba(255,255,255,0.06); }
+    .fc-day-card.today { background:rgba(232,117,10,0.13); border-color:rgba(232,117,10,0.28); }
+    .fc-day-name { font-size:0.6rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+    .fc-day-icon { font-size:1.4rem; margin:5px 0; display:block; }
+    .fc-hi { font-size:0.82rem; font-weight:700; }
+    .fc-lo { font-size:0.68rem; color:var(--muted); margin-top:1px; }
+
+    /* ── WEATHER ROTATION ── */
+    .wx-panel {
+      position: absolute; inset: 0; padding: 0.9rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .wx-panel.hidden {
+      opacity: 0; transform: translateY(6px); pointer-events: none;
+    }
+    .wx-body { position: relative; flex: 1; }
+    .wx-dots {
+      position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 5px; z-index: 2;
+    }
+    .wx-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.25); transition: background 0.3s; }
+    .wx-dot.active { background: rgba(255,255,255,0.8); }
+
+    /* Inline forecast (panel 2) */
+    .wx-forecast-row { display: flex; gap: 4px; height: 100%; align-items: stretch; }
+    .wx-fc-day { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: rgba(255,255,255,0.05); border-radius: 8px; padding: 4px 2px; border: 1px solid rgba(255,255,255,0.07); }
+    .wx-fc-day.today { background: rgba(232,117,10,0.12); border-color: rgba(232,117,10,0.25); }
+    .wx-fc-name { font-size: 0.55rem; color: var(--muted); text-transform: uppercase; letter-spacing:.04em; }
+    .wx-fc-icon { font-size: 1.1rem; }
+    .wx-fc-hi { font-size: 0.72rem; font-weight: 700; }
+    .wx-fc-lo { font-size: 0.6rem; color: var(--muted); }
+
+    /* ── STAT TOOLTIP ── */
+    .stat-tip { position:fixed; background:rgba(15,25,45,0.95); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:6px 12px; font-size:0.72rem; color:#fff; pointer-events:none; z-index:400; transition:opacity 0.15s; white-space:nowrap; backdrop-filter:blur(8px); }
+
+    /* ── PiP ── */
+    .pip-widget { position:fixed; bottom:70px; right:14px; width:150px; border-radius:11px; overflow:hidden; border:1.5px solid rgba(255,255,255,0.18); box-shadow:0 8px 28px rgba(0,0,0,0.5); z-index:250; display:none; cursor:pointer; }
+    .pip-widget.show { display:block; animation:pip-in 0.2s ease; }
+    @keyframes pip-in { from{transform:scale(.8);opacity:0} to{transform:scale(1);opacity:1} }
+    .pip-feed { aspect-ratio:16/9; background:linear-gradient(135deg,#1a2a1a,#2d4a2d); display:flex; align-items:center; justify-content:center; position:relative; }
+    .pip-scan { position:absolute; left:0; right:0; height:1.5px; background:linear-gradient(90deg,transparent,rgba(0,255,120,0.4),transparent); animation:scan 3s linear infinite; }
+    .pip-label { position:absolute; top:4px; left:5px; background:rgba(220,30,30,0.85); color:#fff; font-size:0.5rem; font-weight:800; padding:2px 4px; border-radius:3px; }
+    .pip-close { position:absolute; top:3px; right:4px; background:rgba(0,0,0,.45); border:none; color:#fff; width:16px; height:16px; border-radius:50%; font-size:0.55rem; cursor:pointer; line-height:16px; text-align:center; padding:0; }
+    .pip-info { background:rgba(10,18,35,0.95); padding:4px 7px; font-size:0.58rem; color:rgba(255,255,255,0.65); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <span class="top-bar-title">[CLIENT_NAME] Home Command Center</span>
+  </div>
+
+  <!-- ALERT BANNER -->
+  <div class="wx-alert" id="wx-alert">
+    <span class="wx-alert-icon">⚡</span>
+    <div><strong>Flash Flood Watch</strong><span>[City, State] · Until 8:00 PM · Avoid low-lying areas</span></div>
+    <button onclick="document.getElementById('wx-alert').style.display='none'">✕</button>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- WEATHER -->
+    <div class="cell cell-weather">
+      <h2>Weather</h2>
+      <div class="wx-card">
+        <div class="wx-sky">
+          <div class="wx-cloud c1"></div>
+          <div class="wx-cloud c2"></div>
+          <div class="wx-cloud c3"></div>
+          <div class="wx-rain" id="wx-rain"></div>
+        </div>
+        <div class="wx-body">
+          <!-- Panel 1: Current conditions -->
+          <div class="wx-panel" id="wx-panel-1">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between">
+              <div>
+                <div id="wx-temp" onclick="toggleUnit()" title="Tap to toggle °F/°C">58°F</div>
+                <div style="font-size:0.72rem;margin-top:2px;opacity:0.82">🌧 Rainy</div>
+                <div style="font-size:0.6rem;opacity:0.48;margin-top:1px">Feels like 54° · [City, State]</div>
+              </div>
+              <div style="font-size:1.8rem;animation:float-cloud 4s ease-in-out infinite">🌧️</div>
+            </div>
+            <div class="heat-chart">
+              <svg viewBox="0 0 300 44" preserveAspectRatio="none" style="width:100%;height:38px;">
+                <defs>
+                  <linearGradient id="hg" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#4A90D9" stop-opacity=".6"/>
+                    <stop offset="50%" stop-color="#6CB0E8" stop-opacity=".7"/>
+                    <stop offset="100%" stop-color="#2a5a8a" stop-opacity=".5"/>
+                  </linearGradient>
+                  <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="rgba(74,144,217,0.18)"/>
+                    <stop offset="100%" stop-color="rgba(74,144,217,0)"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0,40 L0,34 C30,28 60,22 100,18 C130,14 160,14 200,18 C240,22 270,28 300,32 L300,40 Z" fill="url(#fg)"/>
+                <path d="M0,34 C30,28 60,22 100,18 C130,14 160,14 200,18 C240,22 270,28 300,32" fill="none" stroke="url(#hg)" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="110" cy="16" r="2.5" fill="#fff" opacity=".85"/>
+                <line x1="110" y1="0" x2="110" y2="44" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="3,3"/>
+              </svg>
+              <div class="heat-labels"><span>6am</span><span>9am</span><span style="color:#fff;font-weight:700">Now</span><span>3pm</span><span>8pm</span></div>
+            </div>
+            <div class="wx-stats">
+              <div class="wx-stat" onclick="showStatTip(this,'High today')">↑ 62°</div>
+              <div class="wx-stat" onclick="showStatTip(this,'Low tonight')">↓ 51°</div>
+              <div class="wx-stat" onclick="showStatTip(this,'Rain probability')">💧 85%</div>
+              <div class="wx-stat" onclick="showStatTip(this,'Wind speed')">💨 14 mph</div>
+            </div>
+          </div>
+
+          <!-- Panel 2: 7-day forecast -->
+          <div class="wx-panel hidden" id="wx-panel-2">
+            <div style="font-size:0.6rem;color:var(--muted);margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase">7-Day Forecast</div>
+            <div class="wx-forecast-row">
+              <div class="wx-fc-day today"><div class="wx-fc-name">Today</div><div class="wx-fc-icon">🌧️</div><div class="wx-fc-hi">62°</div><div class="wx-fc-lo">51°</div></div>
+              <div class="wx-fc-day"><div class="wx-fc-name">Sun</div><div class="wx-fc-icon">🌦️</div><div class="wx-fc-hi">68°</div><div class="wx-fc-lo">54°</div></div>
+              <div class="wx-fc-day"><div class="wx-fc-name">Mon</div><div class="wx-fc-icon">⛅</div><div class="wx-fc-hi">74°</div><div class="wx-fc-lo">59°</div></div>
+              <div class="wx-fc-day"><div class="wx-fc-name">Tue</div><div class="wx-fc-icon">☀️</div><div class="wx-fc-hi">84°</div><div class="wx-fc-lo">63°</div></div>
+              <div class="wx-fc-day"><div class="wx-fc-name">Wed</div><div class="wx-fc-icon">☀️</div><div class="wx-fc-hi">88°</div><div class="wx-fc-lo">67°</div></div>
+              <div class="wx-fc-day"><div class="wx-fc-name">Thu</div><div class="wx-fc-icon">⛅</div><div class="wx-fc-hi">79°</div><div class="wx-fc-lo">62°</div></div>
+              <div class="wx-fc-day"><div class="wx-fc-name">Fri</div><div class="wx-fc-icon">🌧️</div><div class="wx-fc-hi">65°</div><div class="wx-fc-lo">55°</div></div>
+            </div>
+          </div>
+
+          <!-- Dots indicator -->
+          <div class="wx-dots">
+            <div class="wx-dot active" id="wxdot-0"></div>
+            <div class="wx-dot" id="wxdot-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TODAY -->
+    <div class="cell cell-today">
+      <h2>Agenda</h2>
+      <div class="card today-card">
+        <div class="today-header">Today · Saturday, May 17</div>
+        <div class="timeline">
+          <div class="tl-item past">
+            <div class="tl-time">8:00 AM</div>
+            <div class="tl-dot past"></div>
+            <div class="tl-content"><div class="tl-title">Morning routine</div></div>
+          </div>
+          <div class="tl-item now">
+            <div class="tl-time">10:00 AM</div>
+            <div class="tl-dot now"></div>
+            <div class="tl-content">
+              <div class="tl-title">Activity</div>
+              <div class="tl-sub">Until 11:30 AM · Location</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">1:00 PM</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content"><div class="tl-title">Family Doctor — Checkup</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-time">7:00 PM</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content"><div class="tl-title">Family Event</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAMERAS -->
+    <div class="cell cell-cameras">
+      <h2>Cameras</h2>
+      <div class="cam-single" id="cam-single">
+        <div class="cam-feed" id="cam-feed"></div>
+        <div class="cam-overlay"><div class="cam-icon">📷</div><div class="cam-scan"></div></div>
+        <div id="cam-motion-badge" class="cam-badge" style="display:none">● Motion</div>
+        <button class="cam-pip-btn" onclick="togglePiP()">⊡ PiP</button>
+        <div class="cam-info-bar">
+          <div>
+            <div class="cam-name" id="cam-name">Camera 1</div>
+            <div class="cam-ago" id="cam-ago">2 min ago</div>
+          </div>
+          <div class="cam-dots" id="cam-dots"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENES -->
+    <div class="cell cell-scenes">
+      <h2>Scenes</h2>
+      <div class="scenes-grid">
+        <div class="scene-card active" onclick="setScene(this)"><span class="scene-icon">☀️</span><div class="scene-name">Morning</div></div>
+        <div class="scene-card" onclick="setScene(this)"><span class="scene-icon">🎬</span><div class="scene-name">Movie</div></div>
+        <div class="scene-card" onclick="setScene(this)"><span class="scene-icon">🕯️</span><div class="scene-name">Dinner</div></div>
+        <div class="scene-card" onclick="setScene(this)"><span class="scene-icon">🌙</span><div class="scene-name">Night</div></div>
+        <div class="scene-card" onclick="setScene(this)"><span class="scene-icon">🔒</span><div class="scene-name">Away</div></div>
+        <div class="scene-card" onclick="setScene(this)"><span class="scene-icon">🎉</span><div class="scene-name">Party</div></div>
+      </div>
+    </div>
+
+    <!-- LIGHTS -->
+    <div class="cell cell-lights">
+      <h2>Lights</h2>
+      <div class="lights-row">
+        <div class="light-card on" onclick="toggleLight(this)">
+          <div class="light-icon">💡</div>
+          <div class="light-name">Kitchen</div>
+          <div class="light-status">On · 80%</div>
+          <input type="range" class="dim-slider" value="80" onclick="event.stopPropagation()">
+        </div>
+        <div class="light-card" onclick="toggleLight(this)">
+          <div class="light-icon">💡</div>
+          <div class="light-name">Dining</div>
+          <div class="light-status">Off</div>
+          <input type="range" class="dim-slider" value="50" onclick="event.stopPropagation()">
+        </div>
+        <div class="light-card on" onclick="toggleLight(this)">
+          <div class="light-icon">💡</div>
+          <div class="light-name">Living</div>
+          <div class="light-status">On · 45%</div>
+          <input type="range" class="dim-slider" value="45" onclick="event.stopPropagation()">
+        </div>
+      </div>
+    </div>
+
+    <!-- MUSIC -->
+    <div class="cell cell-music">
+      <h2>Sonos</h2>
+      <div class="card music-card">
+        <div class="music-strip">
+          <div class="album-art">🎵</div>
+          <div style="flex:1;min-width:0">
+            <div class="track-title">Now Playing</div>
+            <div class="track-artist">Spotify · Kitchen</div>
+          </div>
+          <div class="controls-strip">
+            <button class="ctrl-btn">⏮</button>
+            <button class="ctrl-btn play" onclick="togglePlay(this)">⏸</button>
+            <button class="ctrl-btn">⏭</button>
+            <div class="volume-wrap">
+              <span style="font-size:0.7rem;color:var(--muted)">🔉</span>
+              <input type="range" class="volume-slider" value="60">
+            </div>
+          </div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+        <div class="rooms">
+          <div class="room-pill active" onclick="setRoom(this)">All</div>
+          <div class="room-pill" onclick="setRoom(this)">Kitchen</div>
+          <div class="room-pill" onclick="setRoom(this)">Bedroom</div>
+          <div class="room-pill" onclick="setRoom(this)">Media</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-grid -->
+
+  <!-- 7-DAY FORECAST DRAWER -->
+  <div class="forecast-drawer" id="forecast-drawer">
+    <div class="drawer-handle" onclick="closeForecast()"></div>
+    <h2 style="margin-bottom:0.8rem">7-Day Forecast · [City, State]</h2>
+    <div class="forecast-days">
+      <div class="fc-day-card today"><div class="fc-day-name">Today</div><span class="fc-day-icon">🌧️</span><div class="fc-hi">62°</div><div class="fc-lo">51°</div></div>
+      <div class="fc-day-card"><div class="fc-day-name">Sun</div><span class="fc-day-icon">🌦️</span><div class="fc-hi">68°</div><div class="fc-lo">54°</div></div>
+      <div class="fc-day-card"><div class="fc-day-name">Mon</div><span class="fc-day-icon">⛅</span><div class="fc-hi">74°</div><div class="fc-lo">59°</div></div>
+      <div class="fc-day-card"><div class="fc-day-name">Tue</div><span class="fc-day-icon">☀️</span><div class="fc-hi">84°</div><div class="fc-lo">63°</div></div>
+      <div class="fc-day-card"><div class="fc-day-name">Wed</div><span class="fc-day-icon">☀️</span><div class="fc-hi">88°</div><div class="fc-lo">67°</div></div>
+      <div class="fc-day-card"><div class="fc-day-name">Thu</div><span class="fc-day-icon">⛅</span><div class="fc-hi">79°</div><div class="fc-lo">62°</div></div>
+      <div class="fc-day-card"><div class="fc-day-name">Fri</div><span class="fc-day-icon">🌧️</span><div class="fc-hi">65°</div><div class="fc-lo">55°</div></div>
+    </div>
+  </div>
+
+  <!-- STAT TOOLTIP -->
+  <div class="stat-tip" id="stat-tip" style="opacity:0"></div>
+
+  <!-- PiP WIDGET -->
+  <div class="pip-widget" id="pip-widget" onclick="openCam(0)">
+    <div class="pip-feed">
+      <div style="font-size:1.2rem;opacity:0.2">📷</div>
+      <div class="pip-scan"></div>
+      <div class="pip-label">LIVE</div>
+      <button class="pip-close" onclick="event.stopPropagation();closePiP()">✕</button>
+    </div>
+    <div class="pip-info">Camera 1 · Motion detected</div>
+  </div>
+
+  <!-- CAMERA MODAL -->
+  <div id="cam-modal" class="cam-modal" onclick="closeModal()">
+    <div class="cam-modal-inner" onclick="event.stopPropagation()">
+      <div id="modal-feed" class="modal-feed">
+        <div class="cam-overlay"><div class="cam-icon" style="font-size:2.5rem">📷</div><div class="cam-scan"></div></div>
+        <div class="modal-pip">LIVE</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <button class="modal-nav left" onclick="prevCamModal()">‹</button>
+        <button class="modal-nav right" onclick="nextCamModal()">›</button>
+      </div>
+      <div class="modal-bar">
+        <div>
+          <div id="modal-name" style="font-weight:700;font-size:0.95rem"></div>
+          <div id="modal-ago" style="font-size:0.7rem;color:var(--muted);margin-top:1px"></div>
+        </div>
+        <div id="modal-counter" style="font-size:0.72rem;color:var(--muted)"></div>
+        <button class="snap-btn" onclick="saveSnap()">📷 Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── WEATHER ROTATION ──
+    let wxPanel = 0;
+    function rotateWeather() {
+      wxPanel = wxPanel === 0 ? 1 : 0;
+      document.getElementById('wx-panel-1').classList.toggle('hidden', wxPanel === 1);
+      document.getElementById('wx-panel-2').classList.toggle('hidden', wxPanel === 0);
+      document.getElementById('wxdot-0').classList.toggle('active', wxPanel === 0);
+      document.getElementById('wxdot-1').classList.toggle('active', wxPanel === 1);
+    }
+    setInterval(rotateWeather, 6000);
+
+    // Tap on weather card to manually rotate
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelector('.wx-card')?.addEventListener('click', rotateWeather);
+    });
+
+    // ── WEATHER ──
+    let isCelsius = false;
+    function toggleUnit() {
+      isCelsius = !isCelsius;
+      const el = document.getElementById('wx-temp');
+      el.textContent = isCelsius ? Math.round((58-32)*5/9) + '°C' : '58°F';
+      el.style.transform = 'scale(1.08)';
+      setTimeout(() => el.style.transform = '', 180);
+    }
+    function openForecast()  { document.getElementById('forecast-drawer').classList.add('open'); }
+    function closeForecast() { document.getElementById('forecast-drawer').classList.remove('open'); }
+
+    let statTimer;
+    function showStatTip(el, msg) {
+      const tip = document.getElementById('stat-tip');
+      const r = el.getBoundingClientRect();
+      tip.textContent = msg;
+      tip.style.left = r.left + 'px';
+      tip.style.top  = (r.top - 34) + 'px';
+      tip.style.opacity = '1';
+      clearTimeout(statTimer);
+      statTimer = setTimeout(() => tip.style.opacity = '0', 2200);
+    }
+
+    // ── CAMERAS ──
+    const cameras = [
+      { name:'Camera 1',  motion:true,  ago:'2 min ago', grad:'linear-gradient(135deg,#1a2a1a,#2d4a2d)' },
+      { name:'Camera 2',    motion:false, ago:'1 hr ago',  grad:'linear-gradient(135deg,#1a1a2a,#2a2a4a)' },
+      { name:'Camera 3',    motion:true,  ago:'8 min ago', grad:'linear-gradient(135deg,#2a1a1a,#4a2a2a)' },
+      { name:'Camera 4',   motion:false, ago:'3 hrs ago', grad:'linear-gradient(135deg,#1a2a2a,#2a3a3a)' },
+    ];
+    let currentCam = 0;
+
+    function renderCameras() {
+      updateSingleCam();
+      // Dots
+      const dots = document.getElementById('cam-dots');
+      if (dots) dots.innerHTML = cameras.map((_,i) => `<div class="cam-dot ${i===0?'active':''}" id="dot-${i}"></div>`).join('');
+    }
+
+    function updateSingleCam() {
+      const c = cameras[currentCam];
+      const feed = document.getElementById('cam-feed');
+      const badge = document.getElementById('cam-motion-badge');
+      if (feed) feed.style.background = c.grad;
+      if (badge) badge.style.display = c.motion ? 'block' : 'none';
+      document.getElementById('cam-name').textContent = c.name;
+      document.getElementById('cam-ago').textContent = c.ago;
+      document.querySelectorAll('.cam-dot').forEach((d,i) => d.classList.toggle('active', i===currentCam));
+    }
+
+    function prevCam() { currentCam = (currentCam-1+cameras.length)%cameras.length; updateSingleCam(); }
+    function nextCam() { currentCam = (currentCam+1)%cameras.length; updateSingleCam(); }
+
+    // Swipe on single cam view
+    let sx = 0;
+    document.addEventListener('DOMContentLoaded', () => {
+      const single = document.getElementById('cam-single');
+      if (single) {
+        single.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
+        single.addEventListener('touchend', e => {
+          const dx = e.changedTouches[0].clientX - sx;
+          if (Math.abs(dx) > 40) dx < 0 ? nextCam() : prevCam();
+        });
+        // Also mouse drag for desktop testing
+        let msx = 0, dragging = false;
+        single.addEventListener('mousedown', e => { msx = e.clientX; dragging = true; });
+        single.addEventListener('mouseup', e => {
+          if (!dragging) return; dragging = false;
+          const dx = e.clientX - msx;
+          if (Math.abs(dx) > 40) dx < 0 ? nextCam() : prevCam();
+        });
+      }
+    });
+
+    // Modal (tap on camera opens fullscreen)
+    function openCam(i) {
+      currentCam = i; updateSingleCam();
+      document.getElementById('cam-modal').classList.add('open');
+      updateModal();
+    }
+    function updateModal() {
+      const c = cameras[currentCam];
+      document.getElementById('modal-feed').style.background = c.grad;
+      document.getElementById('modal-name').textContent = c.name;
+      document.getElementById('modal-ago').textContent = c.ago;
+      document.getElementById('modal-counter').textContent = `${currentCam+1} / ${cameras.length}`;
+    }
+    function closeModal() { document.getElementById('cam-modal').classList.remove('open'); }
+    function prevCamModal() { currentCam=(currentCam-1+cameras.length)%cameras.length; updateSingleCam(); updateModal(); }
+    function nextCamModal() { currentCam=(currentCam+1)%cameras.length; updateSingleCam(); updateModal(); }
+
+    // Swipe modal
+    document.getElementById('cam-modal').addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true});
+    document.getElementById('cam-modal').addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 50) dx < 0 ? nextCamModal() : prevCamModal();
+    });
+
+    // Long press → snapshot
+    let lpTimer;
+    document.addEventListener('pointerdown', e => {
+      const t = e.target.closest('.cam-thumb');
+      if (!t) return;
+      lpTimer = setTimeout(() => { saveSnap(t.querySelector('.cam-name').textContent); }, 600);
+    });
+    document.addEventListener('pointerup',   () => clearTimeout(lpTimer));
+    document.addEventListener('pointermove', () => clearTimeout(lpTimer));
+
+    function saveSnap(name) {
+      name = name || cameras[currentCam].name;
+      const msg = document.createElement('div');
+      msg.textContent = `📷 Snapshot saved — ${name}`;
+      msg.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(15,25,45,0.95);color:#fff;padding:8px 18px;border-radius:10px;font-size:0.76rem;z-index:999;pointer-events:none;border:1px solid rgba(255,255,255,0.12)';
+      document.body.appendChild(msg);
+      setTimeout(() => msg.remove(), 2000);
+    }
+
+    // ── PiP ──
+    function togglePiP() { document.getElementById('pip-widget').classList.toggle('show'); }
+    function closePiP()  { document.getElementById('pip-widget').classList.remove('show'); }
+
+    // ── SCENES ──
+    function setScene(el) {
+      document.querySelectorAll('.scene-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // ── LIGHTS ──
+    function toggleLight(card) {
+      const on = card.classList.toggle('on');
+      const sl = card.querySelector('.dim-slider');
+      card.querySelector('.light-status').textContent = on ? `On · ${sl.value}%` : 'Off';
+    }
+
+    // ── MUSIC ──
+    function togglePlay(btn) { btn.textContent = btn.textContent === '⏸' ? '▶' : '⏸'; }
+    function setRoom(el) {
+      document.querySelectorAll('.room-pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // ── INIT ──
+    document.addEventListener('DOMContentLoaded', () => {
+      // Rain drops
+      const rain = document.getElementById('wx-rain');
+      if (rain) for (let i=0; i<36; i++) {
+        const d = document.createElement('div');
+        d.className = 'drop';
+        d.style.cssText = `left:${Math.random()*100}%;height:${8+Math.random()*12}px;animation-duration:${0.5+Math.random()*0.8}s;animation-delay:${Math.random()*2}s;opacity:${0.25+Math.random()*0.35}`;
+        rain.appendChild(d);
+      }
+
+      // PiP button on scenes
+      document.querySelectorAll('.scene-card').forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'scene-pip-btn';
+        btn.textContent = '📷';
+        btn.onclick = e => { e.stopPropagation(); togglePiP(); };
+        c.appendChild(btn);
+      });
+
+      renderCameras();
+    });
+
+    // Close forecast on tap outside
+    document.addEventListener('click', e => {
+      const drawer = document.getElementById('forecast-drawer');
+      if (drawer.classList.contains('open') && !drawer.contains(e.target)) closeForecast();
+    });
+  </script>
+
+</body>
+</html>

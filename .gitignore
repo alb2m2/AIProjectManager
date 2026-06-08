@@ -11,6 +11,11 @@ node_modules/
 **/.env.*
 **/.env.local
 **/.tokens.db
+# WireGuard / VPN configs (contain private keys)
+**/vpn/
+EM-Alberto-*.conf
+MacBook-*.conf
+AirVPN_*.conf
 
 # Claude Code local settings
 .claude/
